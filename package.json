@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Chấm thi Trắc nghiệm",
   "main": "main.js",
+  "author": "hoanghai2k",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win"
@@ -21,6 +22,7 @@
       "target": ["nsis", "msi"]
     },
     "files": [
+      "main.js",
       "index.html",
       "manifest.json",
       "sw.js",
