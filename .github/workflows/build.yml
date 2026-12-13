@@ -1,0 +1,30 @@
+name: Build EXE & MSI
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Cài thư viện
+        run: npm ci
+
+      - name: Build file cài đặt
+        run: npm run build
+
+      - name: Tải kết quả lên Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScanTN-Windows
+          path: dist/
+          retention-days: 30
