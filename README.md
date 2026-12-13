@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/hoangthuonghai/ScanTN-ChamthiTracNghiem/main/assets/icon.png" alt="ScanTN Logo" width="140" height="140">
+  <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/icon.png" alt="ScanTN Logo" width="140" height="140">
 </p>
 <h1 align="center">ScanTN - Chấm thi Trắc nghiệm</h1>
 <p align="center">
   Công cụ quét và chấm thi phiếu trả lời trắc nghiệm <b>NHANH CHÓNG, CHÍNH XÁC</b> và hoàn toàn <b>MIỄN PHÍ</b>.
 </p>
 <p align="center">
-  🔗 Trang web chính: <a href="https://hoangthuonghai.github.io/ScanTN-ChamthiTracNghiem/">hoangthuonghai.github.io/ScanTN-ChamthiTracNghiem</a>
+  🔗 Trang web chính: <a href="https://hoanghai2k.github.io/ScanTN/">hoanghai2k.github.io/ScanTN</a>
 </p>
 
 ---
