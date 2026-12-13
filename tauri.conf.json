@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "",
     "beforeBuildCommand": "",
-    "devUrl": "file:///${cwd}/index.html",
+    "devUrl": "",
     "frontendDist": "."
   },
   "app": {
