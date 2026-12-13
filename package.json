@@ -1,0 +1,34 @@
+{
+  "name": "scantn",
+  "version": "1.0.0",
+  "description": "Chấm thi Trắc nghiệm",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.hoanghai2k.scantn",
+    "productName": "ScanTN - Chấm thi Trắc nghiệm",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": ["nsis", "msi"]
+    },
+    "files": [
+      "index.html",
+      "manifest.json",
+      "sw.js",
+      "assets/**/*",
+      "data/**/*",
+      "icons/**/*",
+      "libs/**/*",
+      "README.md"
+    ]
+  }
+}
