@@ -1,0 +1,54 @@
+name: Build Tauri Apps
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: 📥 Tải code
+        uses: actions/checkout@v4
+
+      - name: 🔧 Cài Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+
+      - name: 🔧 Cài Tauri CLI
+        run: cargo install tauri-cli --version "^2.0"
+
+      - name: 🏗️ Build .msi
+        run: cargo tauri build
+
+      - name: 💾 Lưu file .msi
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScanTN-Windows-MSI
+          path: target/release/bundle/msi/*.msi
+          retention-days: 30
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: 📥 Tải code
+        uses: actions/checkout@v4
+
+      - name: 🔧 Cài Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 🔧 Cài Tauri CLI
+        run: cargo install tauri-cli --version "^2.0"
+
+      - name: 🏗️ Build .dmg
+        run: cargo tauri build
+
+      - name: 💾 Lưu file .dmg
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ScanTN-macOS-DMG
+          path: target/release/bundle/dmg/*.dmg
+          retention-days: 30
