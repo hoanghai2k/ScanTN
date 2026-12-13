@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "",
     "beforeBuildCommand": "",
-    "devUrl": ".",
+    "devUrl": "./index.html",
     "frontendDist": "."
   },
   "app": {
@@ -24,7 +24,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": "msi,dmg",
     "icon": [
       "icons/128x128.png"
     ],
@@ -32,12 +32,6 @@
       "certificateThumbprint": null,
       "digestAlgorithm": "sha256",
       "timestampUrl": ""
-    },
-    "linux": {
-      "deb": true
-    },
-    "macOS": {
-      "entitlements": null
     }
   }
 }
