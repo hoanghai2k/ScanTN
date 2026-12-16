@@ -12,13 +12,13 @@
 ---
 
 ## 📋 Mục lục
-1. [Cài đặt ScanTN](#cai-dat-scantn)
-   - [1.1. Cách 1: Tải file cài đặt trực tiếp (Khuyến nghị)](#11-cach-1-tai-file-cai-dat-truc-tiep-khuyen-nghi)
-   - [1.2. Cách 2: Cài đặt dưới dạng Ứng dụng Web (PWA)](#12-cach-2-cai-dat-duoi-dang-ung-dung-web-pwa)
-2. [Cấp quyền sử dụng Máy ảnh](#cap-quyen-su-dung-may-anh)
-3. [Cập nhật phiên bản mới](#cap-nhat-phien-ban-moi)
-4. [Câu hỏi thường gặp](#cau-hoi-thuong-gap)
-5. [Hỗ trợ dự án](#ho-tro-du-an)
+1. [Cài đặt ScanTN](#cài-đặt-scantn)
+   - [1.1. Cách 1: Tải file cài đặt trực tiếp (Khuyến nghị)](#11-cách-1-tải-file-cài-đặt-trực-tiếp-khuyến-nghị)
+   - [1.2. Cách 2: Cài đặt dưới dạng Ứng dụng Web (PWA)](#12-cách-2-cài-đặt-dưới-dạng-ứng-dụng-web-pwa)
+2. [Cấp quyền sử dụng Máy ảnh](#cấp-quyền-sử-dụng-máy-ảnh)
+3. [Cập nhật phiên bản mới](#cập-nhật-phiên-bản-mới)
+4. [Câu hỏi thường gặp](#câu-hỏi-thường-gặp)
+5. [Hỗ trợ dự án](#hỗ-trợ-dự-án)
 
 ---
 
@@ -26,7 +26,7 @@
 
 Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy theo thiết bị của mình:
 
-### 1.1. Cách 1: Tải file cài đặt trực tiếp *(Khuyến nghị cho Android & Windows)*
+### 1.1. Cách 1: Tải file cài đặt trực tiếp (Khuyến nghị cho Android & Windows)
 > ✅ **Ưu điểm:** Cài đặt nhanh, dùng ngay không cần trình duyệt, hoạt động hoàn toàn độc lập
 
 | STT | Hệ điều hành | Link tải phiên bản mới nhất |
