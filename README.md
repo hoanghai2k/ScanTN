@@ -12,17 +12,17 @@
 ---
 
 ## 📋 Mục lục
-1. [Cài đặt ScanTN](#1--cài-đặt-scantn)
-   - [1.1. Cách 1: Tải file cài đặt trực tiếp (Khuyến nghị)](#11--cách-1-tải-file-cài-đặt-trực-tiếp-khuyến-nghị)
-   - [1.2. Cách 2: Cài đặt dưới dạng Ứng dụng Web (PWA)](#12--cách-2-cài-đặt-dưới-dạng-ứng-dụng-web-pwa)
-2. [Cấp quyền sử dụng Máy ảnh](#2--cấp-quyền-sử-dụng-máy-ảnh)
-3. [Cập nhật phiên bản mới](#3--cập-nhật-phiên-bản-mới)
-4. [Câu hỏi thường gặp](#4--câu-hỏi-thường-gặp)
-5. [Hỗ trợ dự án](#5--hỗ-trợ-dự-án)
+1. [Cài đặt ScanTN](#cai-dat-scantn)
+   - [1.1. Cách 1: Tải file cài đặt trực tiếp (Khuyến nghị)](#11-cach-1-tai-file-cai-dat-truc-tiep-khuyen-nghi)
+   - [1.2. Cách 2: Cài đặt dưới dạng Ứng dụng Web (PWA)](#12-cach-2-cai-dat-duoi-dang-ung-dung-web-pwa)
+2. [Cấp quyền sử dụng Máy ảnh](#cap-quyen-su-dung-may-anh)
+3. [Cập nhật phiên bản mới](#cap-nhat-phien-ban-moi)
+4. [Câu hỏi thường gặp](#cau-hoi-thuong-gap)
+5. [Hỗ trợ dự án](#ho-tro-du-an)
 
 ---
 
-## 1️⃣ Cài đặt ScanTN
+## Cài đặt ScanTN
 
 Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy theo thiết bị của mình:
 
@@ -54,7 +54,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 ---
 
-## 2️⃣ Cấp quyền sử dụng Máy ảnh
+## Cấp quyền sử dụng Máy ảnh
 > ⚠️ **Quan trọng:** ScanTN cần quyền truy cập máy ảnh để quét và nhận dạng phiếu trả lời. Máy ảnh chỉ được sử dụng khi bạn đang mở chức năng quét, không truy cập ảnh hay dữ liệu khác trên thiết bị.
 
 **Lần đầu mở ứng dụng:** Hệ thống sẽ hiện thông báo yêu cầu quyền truy cập Máy ảnh → nhấn **Cho phép / Allow** là xong.
@@ -70,7 +70,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 ---
 
-## 3️⃣ Cập nhật phiên bản mới
+## Cập nhật phiên bản mới
 
 | STT | Phiên bản | Cách cập nhật |
 |-----|-----------|---------------|
@@ -79,7 +79,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 ---
 
-## 4️⃣ Câu hỏi thường gặp
+## Câu hỏi thường gặp
 
 | STT | Câu hỏi | Trả lời |
 |-----|---------|---------|
@@ -90,7 +90,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 ---
 
-## 5️⃣ Hỗ trợ dự án
+## Hỗ trợ dự án
 Nếu bạn thấy dự án hữu ích và muốn hỗ trợ phát triển, bạn có thể ủng hộ qua các kênh sau:
 
 | STT | Phương thức | Thông tin tài khoản |
