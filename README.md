@@ -74,7 +74,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 | STT | Phiên bản | Cách cập nhật |
 |-----|-----------|---------------|
-| 1 | 📦 APK / MSI | Tải lại file cài đặt từ link ở mục [1.1] và cài đè lên phiên bản cũ — dữ liệu sẽ được giữ lại an toàn |
+| 1 | 📦 APK / MSI | **Lần đầu:** Tải file cài đặt từ link ở mục [1.1] về cài đặt<br>**Các lần sau:** Khi có phiên bản mới, ứng dụng sẽ **hiển thị thông báo** và có nút **Cập nhật** trực tiếp trong ứng dụng — chỉ cần nhấn là tự động cập nhật! |
 | 2 | 🌐 PWA | **Không cần làm gì cả!** Trình duyệt sẽ tự động tải phiên bản mới nhất mỗi khi bạn mở ứng dụng |
 
 ---
@@ -85,7 +85,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 |-----|---------|---------|
 | 1 | **ScanTN có an toàn không?** | ✅ Có hoàn toàn. Mã nguồn được công khai trên GitHub. Ứng dụng chỉ truy cập máy ảnh khi bạn chủ động mở chức năng quét, không truy cập ảnh, tệp hay thông tin cá nhân khác trên thiết bị. |
 | 2 | **Tại sao không thấy trên CH Play / App Store?** | Để giữ ứng dụng hoàn toàn miễn phí cho mọi người và đơn giản hóa quy trình phát hành. Bạn có thể tải trực tiếp từ link hoặc cài PWA mà không cần qua cửa hàng nào. |
-| 3 | **Có cần kết nối internet không?** | • Lần đầu cài PWA: Cần có internet<br>• Sau khi cài xong: Sử dụng quét và chấm thi ngoại tuyến được<br>• Phiên bản APK/MSI hoạt động hoàn toàn ngoại tuyến sau khi cài đặt |
+| 3 | **Có cần kết nối internet không?** | • Lần đầu cài PWA & kiểm tra cập nhật: Cần có internet<br>• Sau khi cài xong & đã cập nhật: Sử dụng quét và chấm thi hoàn toàn ngoại tuyến được |
 | 4 | **Có thể dùng trên nhiều thiết bị không?** | ✅ Được! Chỉ cần cài đặt trên từng thiết bị theo hướng dẫn — không cần đăng ký tài khoản. |
 
 ---
