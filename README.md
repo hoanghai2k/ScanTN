@@ -13,8 +13,8 @@
 
 ## 📋 Mục lục
 1. [Cài đặt ScanTN](#1--cài-đặt-scantn)
-   1.1. [Cách 1: Tải file cài đặt trực tiếp (Khuyến nghị)](#11--cách-1-tải-file-cài-đặt-trực-tiếp-khuyến-nghị)
-   1.2. [Cách 2: Cài đặt dưới dạng Ứng dụng Web (PWA)](#12--cách-2-cài-đặt-dưới-dạng-ứng-dụng-web-pwa)
+   - [1.1. Cách 1: Tải file cài đặt trực tiếp (Khuyến nghị)](#11--cách-1-tải-file-cài-đặt-trực-tiếp-khuyến-nghị)
+   - [1.2. Cách 2: Cài đặt dưới dạng Ứng dụng Web (PWA)](#12--cách-2-cài-đặt-dưới-dạng-ứng-dụng-web-pwa)
 2. [Cấp quyền sử dụng Máy ảnh](#2--cấp-quyền-sử-dụng-máy-ảnh)
 3. [Cập nhật phiên bản mới](#3--cập-nhật-phiên-bản-mới)
 4. [Câu hỏi thường gặp](#4--câu-hỏi-thường-gặp)
