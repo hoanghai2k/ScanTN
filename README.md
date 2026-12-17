@@ -85,8 +85,6 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
   <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-win2.png" alt="Hướng dẫn cài PWA trên Windows">
 </p>
 
-
-
 ---
 
 ## Cấp quyền sử dụng Máy ảnh
