@@ -60,10 +60,10 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 📸 **Hình ảnh minh họa:**
 
 **🤖 Android:**
-![Hướng dẫn cài PWA trên Android](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-android.png)
+![Hướng dẫn cài PWA trên Android](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-android.jpg)
 
 **📱 iOS & iPadOS:**
-![Hướng dẫn cài PWA trên iOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.png)
+![Hướng dẫn cài PWA trên iOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.jpg)
 
 ---
 
