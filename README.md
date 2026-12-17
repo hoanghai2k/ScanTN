@@ -53,18 +53,17 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 ✅ Xong! Biểu tượng ScanTN sẽ xuất hiện trên màn hình chính / màn hình nền — mở và sử dụng bất kỳ lúc nào.
 
 📖 **Xem minh họa chi tiết cài đặt PWA với hình ảnh/video tại tài liệu chính thức:**<br>
-[🪟 Windows & macOS](https://web.dev/learn/pwa/installation?hl=vi#desktop_installation)<br>
+[🪟 Windows](https://web.dev/learn/pwa/installation?hl=vi#desktop_installation)<br>
 [🤖 Android](https://web.dev/learn/pwa/installation?hl=vi#android_installation)<br>
 [📱 iOS & iPadOS](https://web.dev/learn/pwa/installation?hl=vi#ios_and_ipados_installation)
 
 📸 **Hình ảnh minh họa:**
 
 **🤖 Android:**
-![Hướng dẫn cài PWA trên Android]([https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-android.png)
+![Hướng dẫn cài PWA trên Android](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-android.png)
 
 **📱 iOS & iPadOS:**
-![Hướng dẫn cài PWA trên iOS]([https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.png)
-
+![Hướng dẫn cài PWA trên iOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.png)
 
 ---
 
