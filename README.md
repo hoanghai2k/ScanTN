@@ -57,11 +57,12 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 **📱 Hướng dẫn chung cho điện thoại:**
 ![Hướng dẫn chung cài PWA trên điện thoại](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-phone.png)
 
+**📱 iOS & iPadOS:**
+![Hướng dẫn cài PWA trên iOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.png)
+
 **🤖 Android:**
 ![Hướng dẫn cài PWA trên Android](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-android.png)
 
-**📱 iOS & iPadOS:**
-![Hướng dẫn cài PWA trên iOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.png)
 
 **🍎 macOS:**
 ![Hướng dẫn cài PWA trên macOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac1.png)
