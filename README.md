@@ -66,7 +66,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 **🍎 macOS:**
 ![Hướng dẫn cài PWA trên macOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac1.png)
-![Hướng dẫn cài PWA trên macOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac2.png)
+![Hướng dẫn cài PWA trên macOS]align="center"(https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac2.png)
 
 **🪟 Windows:**
 ![Hướng dẫn cài PWA trên Windows](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-win1.png)
