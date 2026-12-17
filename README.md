@@ -52,17 +52,24 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 ✅ Xong! Biểu tượng ScanTN sẽ xuất hiện trên màn hình chính / màn hình nền — mở và sử dụng bất kỳ lúc nào.
 
-📖 **Xem minh họa chi tiết cài đặt PWA với hình ảnh/video tại tài liệu chính thức:**<br>
-[📖 Hướng dẫn đầy đủ cho Windows, Android, iOS & macOS](https://uk.pcmag.com/mobile-apps/157262/turn-websites-into-apps-how-to-use-progessive-web-apps)
+📸 **Xem hình ảnh minh họa cài đặt PWA:**
 
-
-📸 **Hình ảnh minh họa:**
+**📱 Hướng dẫn chung cho điện thoại:**
+![Hướng dẫn chung cài PWA trên điện thoại](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-phone.png)
 
 **🤖 Android:**
-![Hướng dẫn cài PWA trên Android](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-android.jpg)
+![Hướng dẫn cài PWA trên Android](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-android.png)
 
 **📱 iOS & iPadOS:**
-![Hướng dẫn cài PWA trên iOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.jpg)
+![Hướng dẫn cài PWA trên iOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.png)
+
+**🍎 macOS:**
+![Hướng dẫn cài PWA trên macOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac1.png)
+![Hướng dẫn cài PWA trên macOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac2.png)
+
+**🪟 Windows:**
+![Hướng dẫn cài PWA trên Windows](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-win1.png)
+![Hướng dẫn cài PWA trên Windows](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-win2.png)
 
 ---
 
