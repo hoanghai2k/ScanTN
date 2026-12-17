@@ -57,33 +57,33 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 **📱 Hướng dẫn chung cho điện thoại:**
 <p align="center">
-![Hướng dẫn chung cài PWA trên điện thoại](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-phone.png)
-</p>
-
-**📱 iOS & iPadOS:**
-<p align="center">
-![Hướng dẫn cài PWA trên iOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.png)
+  <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-phone.png" alt="Hướng dẫn chung cài PWA trên điện thoại">
 </p>
 
 **🤖 Android:**
 <p align="center">
-![Hướng dẫn cài PWA trên Android](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-android.png)
+  <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-android.png" alt="Hướng dẫn cài PWA trên Android">
 </p>
 
+**📱 iOS & iPadOS:**
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-ios.png" alt="Hướng dẫn cài PWA trên iOS">
+</p>
 
 **🍎 macOS:**
 <p align="center">
-![Hướng dẫn cài PWA trên macOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac1.png)
-<br>
-![Hướng dẫn cài PWA trên macOS](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac2.png)
+  <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac1.png" alt="Hướng dẫn cài PWA trên macOS">
+  <br>
+  <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-mac2.png" alt="Hướng dẫn cài PWA trên macOS">
 </p>
 
 **🪟 Windows:**
 <p align="center">
-![Hướng dẫn cài PWA trên Windows](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-win1.png)
-<br>
-![Hướng dẫn cài PWA trên Windows](https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-win2.png)
+  <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-win1.png" alt="Hướng dẫn cài PWA trên Windows">
+  <br>
+  <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/pwa-win2.png" alt="Hướng dẫn cài PWA trên Windows">
 </p>
+
 
 
 ---
