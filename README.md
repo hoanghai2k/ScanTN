@@ -40,8 +40,8 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 📸 **Xem hình ảnh minh họa cài đặt .APK và .MSI:**
 <p align="center">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-apk.png" alt="Hướng dẫn cài đặt APK trên Android" width="500">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-msi.png" alt="Hướng dẫn cài đặt MSI trên Windows" width="500">
+<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-apk.png" alt="Hướng dẫn cài đặt APK trên Android" width="700">
+<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-msi.png" alt="Hướng dẫn cài đặt MSI trên Windows" width="700">
 </p>
 
 ---
@@ -61,11 +61,11 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 📸 **Xem hình ảnh minh họa cài đặt PWA:**
 <p align="center">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-ios.png" alt="Hướng dẫn cài PWA trên iOS" width="500">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-mac.png" alt="Hướng dẫn cài PWA trên macOS" width="500">
+<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-ios.png" alt="Hướng dẫn cài PWA trên iOS" width="700">
+<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-mac.png" alt="Hướng dẫn cài PWA trên macOS" width="700">
 </p><p align="center">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-android.png" alt="Hướng dẫn cài PWA trên Android" width="500">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-win.png" alt="Hướng dẫn cài PWA trên Windows" width="500">
+<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-android.png" alt="Hướng dẫn cài PWA trên Android" width="700">
+<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-win.png" alt="Hướng dẫn cài PWA trên Windows" width="700">
 </p>
 
 ---
