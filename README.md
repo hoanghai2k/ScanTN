@@ -59,6 +59,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 </p>
 
 ✅ Xong! Biểu tượng ScanTN sẽ xuất hiện trên màn hình chính / màn hình nền — mở và sử dụng bất kỳ lúc nào.
+
 ---
 
 ## Cấp quyền sử dụng Máy ảnh
