@@ -109,10 +109,9 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 ## Hỗ trợ dự án
 Nếu bạn thấy dự án hữu ích và muốn hỗ trợ phát triển, bạn có thể ủng hộ qua các kênh sau:
 
-| STT | Phương thức | Thông tin tài khoản |
-|-----|-------------|---------------------|
-| 1 | 🏦 Ngân hàng Quân đội (MB) | Số tài khoản: **2300119889007**<br>Tên chủ tài khoản: **HOANG THUONG HAI** |
-| 2 | 💳 MoMo | Số điện thoại: **0987942914**<br>Tên: **HOANG THUONG HAI** |
+<p align="center">
+<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/qr-cafe.png" alt="Mời tác giả cafe" width="250">
+</p>
 
 Mọi đóng góp đều rất được trân trọng ❤️ Cảm ơn bạn đã sử dụng ScanTN!
 
