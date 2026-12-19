@@ -34,10 +34,6 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 | 1 | 🤖 Android | <a href="https://github.com/hoanghai2k/ScanTN/releases/latest/download/ScanTN.apk">Tải ScanTN.apk</a> |
 | 2 | 🪟 Windows | <a href="https://github.com/hoanghai2k/ScanTN/releases/latest/download/ScanTN.msi">Tải ScanTN.msi</a> |
 
-> 💡 **Lưu ý khi cài đặt:**
-> - **Android:** Sau khi tải xong, mở file `.apk` → cho phép trình duyệt/quản lý file cài ứng dụng từ nguồn không xác định → tiến hành cài đặt
-> - **Windows:** Nhấp đúp file `.msi` → làm theo các bước trình cài đặt. Nếu Windows SmartScreen cảnh báo, chọn **Thông tin thêm** → **Vẫn chạy** — ứng dụng hoàn toàn an toàn
-
 📸 **Xem hình ảnh minh họa cài đặt .APK và .MSI:**
 <p align="center">
 <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-apk.png" alt="Hướng dẫn cài đặt APK trên Android" width="700">
