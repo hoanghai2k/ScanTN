@@ -28,6 +28,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 ### 1.1. Cách 1: Tải file cài đặt trực tiếp (Khuyến nghị cho Android & Windows)
 > ✅ **Ưu điểm:** Cài đặt nhanh, dùng ngay không cần trình duyệt, hoạt động hoàn toàn độc lập
+
 <center>
   
 | STT | Hệ điều hành | Link tải phiên bản mới nhất |
