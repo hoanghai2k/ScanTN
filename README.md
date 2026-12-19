@@ -29,14 +29,14 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 ### 1.1. Cách 1: Tải file cài đặt trực tiếp (Khuyến nghị cho Android & Windows)
 > ✅ **Ưu điểm:** Cài đặt nhanh, dùng ngay không cần trình duyệt, hoạt động hoàn toàn độc lập
 
-<center>
+<div align="center">
   
 | STT | Hệ điều hành | Link tải phiên bản mới nhất |
 |-----|--------------|-----------------------------|
 | 1 | 🤖 Android | <a href="https://github.com/hoanghai2k/ScanTN/releases/latest/download/ScanTN.apk">Tải ScanTN.apk</a> |
 | 2 | 🪟 Windows | <a href="https://github.com/hoanghai2k/ScanTN/releases/latest/download/ScanTN.msi">Tải ScanTN.msi</a> |
 
-</center>
+</div>
 
 📸 **Xem hình ảnh minh họa cài đặt .APK và .MSI:**
 <p align="center">
