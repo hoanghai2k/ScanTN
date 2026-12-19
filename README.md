@@ -6,7 +6,7 @@
   Công cụ quét và chấm thi phiếu trả lời trắc nghiệm <b>NHANH CHÓNG, CHÍNH XÁC</b> và hoàn toàn <b>MIỄN PHÍ</b>.
 </p>
 <p align="center">
-  🔗 Trang web chính: <a href="https://hoanghai2k.github.io/ScanTN/">hoanghai2k.github.io/ScanTN</a>
+  🔗 Link web ScanTN: <a href="https://hoanghai2k.github.io/ScanTN/">hoanghai2k.github.io/ScanTN</a>
 </p>
 
 ---
