@@ -49,16 +49,6 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 ### 1.2. Cách 2: Cài đặt dưới dạng Ứng dụng Web (PWA)
 > Hoạt động giống ứng dụng thật, không cần qua cửa hàng ứng dụng
 
-| STT | Thiết bị | Cách thực hiện |
-|-----|----------|----------------|
-| 1 | 📱 iOS | ⚠️ **Bắt buộc dùng Safari** → Mở link chính → nhấn nút **Chia sẻ** ở dưới → **Thêm vào Màn hình chính** → Nhấn **Thêm** |
-| 2 | 🍎 macOS | Khuyến nghị dùng Safari: Vào menu **Tệp** → **Thêm vào Dock**<br>Hoặc dùng Chrome/Edge: nhấn biểu tượng cài đặt trên thanh địa chỉ → **Cài đặt ScanTN** |
-| 3 | 🤖 Android | Mở link chính bằng **Chrome** → nhấn ⋮ trên góc trên bên phải → **Thêm vào màn hình chính** → Xác nhận |
-| 4 | 🪟 Windows | Mở link chính bằng **Edge** hoặc **Chrome** → nhấn biểu tượng cài đặt trên thanh địa chỉ → **Cài đặt ScanTN** → Nhấn **Cài đặt** |
-
-✅ Xong! Biểu tượng ScanTN sẽ xuất hiện trên màn hình chính / màn hình nền — mở và sử dụng bất kỳ lúc nào.
-
-
 📸 **Xem hình ảnh minh họa cài đặt PWA:**
 <p align="center">
 <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-ios.png" alt="Hướng dẫn cài PWA trên iOS" width="700">
@@ -68,6 +58,7 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-win.png" alt="Hướng dẫn cài PWA trên Windows" width="700">
 </p>
 
+✅ Xong! Biểu tượng ScanTN sẽ xuất hiện trên màn hình chính / màn hình nền — mở và sử dụng bất kỳ lúc nào.
 ---
 
 ## Cấp quyền sử dụng Máy ảnh
