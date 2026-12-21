@@ -4,15 +4,12 @@
 <title>Chấm phiếu TN</title>
 <meta name="theme-color" content="#1558b0">
 <link rel="icon" href="icon.png" type="image/png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ScanTN">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/theme-init.js"></script>
+<script src="js/config.js"></script>
 </head><body class="vmain">
-<header><button id="mn0" title="Menu">☰</button><button id="bk" style="display:none">←</button><span id="ti">ScanTN - Chấm thi Trắc nghiệm<small class="slg">Chấm nhanh · Chính xác · Tiết kiệm thời gian</small><small class="slg verln">Version <span class="ver">2.0.4</span></small></span><span id="ha"></span></header>
+<header><button id="mn0" title="Menu">☰</button><button id="bk" style="display:none">←</button><span id="ti">ScanTN - Chấm thi Trắc nghiệm<small class="slg">Chấm nhanh · Chính xác · Tiết kiệm thời gian</small><small class="slg verln">Version <span class="ver"></span></small></span><span id="ha"></span></header>
+<script>document.querySelectorAll('.ver').forEach(i=>i.textContent=APP_CONFIG.version)</script>
 <div id="dro"></div><div id="drp"></div>
 <div id="roBar" class="robar" hidden></div>
 <main>
@@ -171,7 +168,6 @@
 <script src="data/seed-meta.js"></script>
 <script src="data/seed-imgs.js"></script>
 <script src="data/templates.js"></script>
-<script src="js/config.js"></script>
 <script src="js/assets.js"></script>
 <script src="js/i18n-en.js"></script>
 <script src="js/hoist.js"></script>
@@ -193,5 +189,4 @@
 <script src="js/i18n.js"></script>
 <script src="js/donate.js"></script>
 <script src="js/goc.js"></script>
-<script src="js/pwa.js"></script>
 </body></html>
