@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/icon.png" alt="ScanTN Logo" width="140" height="140">
+  <img src="https://cdn.jsdelivr.net/gh/hoanghai2k/ScanTN@main/assets/icon.png" alt="ScanTN Logo" width="140" height="140">
 </p>
 <h1 align="center">ScanTN - Chấm thi Trắc nghiệm</h1>
 <p align="center">
@@ -40,8 +40,8 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 📸 **Xem hình ảnh minh họa cài đặt .APK và .MSI:**
 <p align="center">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-apk.png" alt="Hướng dẫn cài đặt APK trên Android" width="700">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-msi.png" alt="Hướng dẫn cài đặt MSI trên Windows" width="700">
+<img src="https://cdn.jsdelivr.net/gh/hoanghai2k/ScanTN@main/assets/scan-apk.png" alt="Hướng dẫn cài đặt APK trên Android" width="700">
+<img src="https://cdn.jsdelivr.net/gh/hoanghai2k/ScanTN@main/assets/scan-msi.png" alt="Hướng dẫn cài đặt MSI trên Windows" width="700">
 </p>
 
 ---
@@ -51,11 +51,11 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 
 📸 **Xem hình ảnh minh họa cài đặt PWA:**
 <p align="center">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-ios.png" alt="Hướng dẫn cài PWA trên iOS" width="700">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-mac.png" alt="Hướng dẫn cài PWA trên macOS" width="700">
+<img src="https://cdn.jsdelivr.net/gh/hoanghai2k/ScanTN@main/assets/scan-pwa-ios.png" alt="Hướng dẫn cài PWA trên iOS" width="700">
+<img src="https://cdn.jsdelivr.net/gh/hoanghai2k/ScanTN@main/assets/scan-pwa-mac.png" alt="Hướng dẫn cài PWA trên macOS" width="700">
 </p><p align="center">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-android.png" alt="Hướng dẫn cài PWA trên Android" width="700">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/scan-pwa-win.png" alt="Hướng dẫn cài PWA trên Windows" width="700">
+<img src="https://cdn.jsdelivr.net/gh/hoanghai2k/ScanTN@main/assets/scan-pwa-android.png" alt="Hướng dẫn cài PWA trên Android" width="700">
+<img src="https://cdn.jsdelivr.net/gh/hoanghai2k/ScanTN@main/assets/scan-pwa-win.png" alt="Hướng dẫn cài PWA trên Windows" width="700">
 </p>
 
 ✅ Xong! Biểu tượng ScanTN sẽ xuất hiện trên màn hình chính / màn hình nền — mở và sử dụng bất kỳ lúc nào.
@@ -102,8 +102,8 @@ Bạn có thể chọn **một trong hai cách** cài đặt dưới đây tùy 
 <p align="center">Nếu bạn thấy dự án hữu ích và muốn hỗ trợ phát triển, bạn có thể ủng hộ qua các kênh sau:</p>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/QR_MB.png" alt="Mời tác giả cafe" width="300">
-<img src="https://raw.githubusercontent.com/hoanghai2k/ScanTN/main/assets/QR_MoMo.png" alt="Mời tác giả cafe" width="300">
+<img src="https://cdn.jsdelivr.net/gh/hoanghai2k/ScanTN@main/assets/QR_MB.png" alt="Mời tác giả cafe" width="300">
+<img src="https://cdn.jsdelivr.net/gh/hoanghai2k/ScanTN@main/assets/QR_MoMo.png" alt="Mời tác giả cafe" width="300">
 </p>
 
 <p align="center">Mọi đóng góp đều rất được trân trọng ❤️ Cảm ơn bạn đã sử dụng ScanTN!</p>
