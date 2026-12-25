@@ -13,7 +13,10 @@ const NOFRAG=new Set(["Sáng", "Tối", "Trắng", "Kem", "Đen", "Cam", "Tím",
  const fix=r=>{if(r.nodeType===3){const v=tr(r.nodeValue);if(v!==r.nodeValue)r.nodeValue=v;return}
   if(r.nodeType!==1||/^(SCRIPT|STYLE)$/.test(r.tagName))return;
   AT.forEach(a=>{if(r.hasAttribute&&r.hasAttribute(a)){const v=tr(r.getAttribute(a));if(v!==r.getAttribute(a))r.setAttribute(a,v)}});
-  r.childNodes.forEach(fix)};
+  r.childNodes.forEach(fix);
+  /* chữ ngắn trùng nghĩa: dịch theo đúng phần tử */
+  if(r.dataset.en&&r.textContent!==r.dataset.en)r.textContent=r.dataset.en;
+  const ds={'Đ':['D','T'],'S':['S','F']}[r.textContent];if(ds&&r.dataset.v===ds[0])r.textContent=ds[1]};
  fix(document.body);
  new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='childList')m.addedNodes.forEach(fix);else if(m.type==='characterData')fix(m.target);else fix(m.target)})).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
 })();

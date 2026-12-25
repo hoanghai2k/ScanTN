@@ -232,3 +232,10 @@ body.ro #ed,body.ro #cv,body.ro #kb .qr{pointer-events:none}
 .verfoot .gearbtn{flex:none}
 .verfoot .cfbtn{flex:1 1 auto;min-width:0;width:auto;max-width:none;margin:0;height:42px;padding:0 12px;white-space:nowrap}
 
+
+/* Xem lại: tiêu đề một dòng khi thanh có nhiều biểu tượng */
+header.hvl{gap:4px}header.hvl #ti{white-space:nowrap;flex-shrink:0}header.hvl #ha{min-width:0}header.hvl #ha button{width:38px}
+
+/* Nút cài ứng dụng (bản web), chỉ hiện ở trang chủ */
+#pwaBtn{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;border:0;border-radius:999px;padding:13px 20px;background:var(--ac);color:#fff;font:600 16px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+body:not(.vmain) #pwaBtn{display:none}

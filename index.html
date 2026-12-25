@@ -4,13 +4,12 @@
 <title>Chấm phiếu TN</title>
 <meta name="theme-color" content="#1558b0">
 <link rel="icon" href="icon.png" type="image/png">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ScanTN">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/theme-init.js"></script>
 <script src="js/config.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="js/pwa.js"></script>
 </head><body class="vmain">
 <header><button id="mn0" title="Menu">☰</button><button id="bk" style="display:none">←</button><span id="ti">ScanTN - Chấm thi Trắc nghiệm<small class="slg">Chấm nhanh · Chính xác · Tiết kiệm thời gian</small><small class="slg verln">Version <span class="ver"></span></small></span><span id="ha"></span></header>
 <script>document.querySelectorAll('.ver').forEach(i=>i.textContent=APP_CONFIG.version)</script>
@@ -20,7 +19,7 @@
 <section id="vMain" class="on"><div id="mmg"><button class="mmb c3" type="button" data-v="vHome"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M15 5.5h2.5A1.5 1.5 0 0 1 19 7v12a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V7a1.5 1.5 0 0 1 1.5-1.5H9"/><path d="m8.5 13 2.3 2.3L15.5 10.5"/></svg><span>Kiểm tra</span></button><button class="mmb c3" type="button" data-v="vPapers"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="9" cy="8" r="1.1"/><circle cx="13" cy="8" r="1.1"/><circle cx="9" cy="12" r="1.1"/><circle cx="13" cy="12" r="1.1"/><path d="M9 16.5h6"/></svg><span>Phiếu trả lời</span></button><button class="mmb c2" type="button" data-v="vClasses"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.2 4 2.2 4 4.8"/></svg><span>Lớp học</span></button><button class="mmb c2" type="button" data-v="vSamples"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="m9 12 5 6M14 12l-5 6"/></svg><span>Mẫu file Excel</span></button><button class="mmb c8" type="button" data-v="vShare"><svg viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg><span>Chia sẻ và nhận<br>dữ liệu</span></button><button class="mmb c8" type="button" data-v="vPhoto"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg><span>Chia sẻ<br>ảnh phiếu</span></button><button class="mmb c7" type="button" data-v="vLic"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>Kích hoạt</span></button></div><div class="verfoot"><button id="gearbtn" class="gearbtn" type="button" data-v="vSettings" title="Cài đặt" aria-label="Cài đặt"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M10.17 4.62 L10.33 1.94 L13.67 1.94 L13.83 4.62 L15.92 5.49 L17.93 3.70 L20.30 6.07 L18.51 8.08 L19.38 10.17 L22.06 10.33 L22.06 13.67 L19.38 13.83 L18.51 15.92 L20.30 17.93 L17.93 20.30 L15.92 18.51 L13.83 19.38 L13.67 22.06 L10.33 22.06 L10.17 19.38 L8.08 18.51 L6.07 20.30 L3.70 17.93 L5.49 15.92 L4.62 13.83 L1.94 13.67 L1.94 10.33 L4.62 10.17 L5.49 8.08 L3.70 6.07 L6.07 3.70 L8.08 5.49Z"/><circle cx="12" cy="12" r="3.1"/></svg></button><button class="cfbtn" id="cfopen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c0 1 1 1 1 2M12 3c0 1 1 1 1 2"/></svg>Mời tác giả cafe</button></div></section>
 <section id="vHome"><div id="exl"></div></section>
 
-<section id="vClasses"><div id="cll"></div></section>
+<section id="vClasses"><div id="clb" hidden style="margin-bottom:10px"><input id="clq" type="search" autocomplete="off" placeholder="Tìm theo tên lớp…"></div><div id="cll"></div></section>
 
 <section id="vClass"><div class="tabs" id="tabs"><div class="tb on" data-t="e">KIỂM TRA</div><div class="tb" data-t="s">HỌC SINH</div></div><div id="csb" hidden style="margin-bottom:10px"><input id="csq" placeholder="Tìm theo tên bài…"></div><div id="ct"></div></section>
 
@@ -39,7 +38,7 @@
 <div class="sti" id="sti-xl"><div><div class="stt">Xem lại</div><div class="mu">Tắt mục nào thì mục đó sẽ ẩn khi xem chi tiết bài</div></div></div>
 <div class="sti" id="sti-ta"><div><div class="stt">Giao diện app</div><div class="mu">Ngôn ngữ, cỡ chữ, giao diện sáng/tối, màu nền và màu tiêu đề</div></div></div>
 <div class="sgh">Cập nhật</div>
-<div class="sti swr" id="sti-upd"><div><div class="stt">Kiểm tra bản mới</div><div class="mu" id="upv">Kiểm tra phiên bản mới của phần mềm</div><div id="updst" class="mu" style="display:none;margin-top:10px"></div></div><button class="btn" id="updbtn" type="button" style="width:auto;margin:0;padding:10px 20px;flex:none">Kiểm tra</button></div>
+<div class="sti swr" id="sti-upd"><div><div class="stt">Kiểm tra bản mới</div><div class="mu" id="upv">Kiểm tra phiên bản mới của phần mềm</div><div id="updst" class="mu" style="display:none;margin-top:10px"></div></div><button class="btn" id="updbtn" data-en="Check" type="button" style="width:auto;margin:0;padding:10px 20px;flex:none">Kiểm tra</button></div>
 </div></section>
 <section id="vNd"><div class="sset">
  <div class="ndr"><div class="ndh"><b>Độ nhạt tối thiểu</b><span class="ndv" id="ndva">0.10</span></div><div class="ndb"><div class="ndsl"><input type="range" id="nd-a" min="0.05" max="0.30" step="0.01"><div class="ndlim"><span>0.05</span><span>0.30</span></div></div><div class="ndpv" id="ndpa"></div></div><div>Ô nhạt như thế này vẫn được nhận là tô.</div></div>
@@ -120,7 +119,7 @@
  <div class="cd" id="last" hidden style="margin-top:12px"><div class="sc" id="lsc"></div><div class="mu" id="lin"></div><div id="lw" style="margin:6px 0"></div><img id="lim"><button class="btn g" id="lop" style="margin-top:8px">Xem / sửa bài này</button></div>
 </section>
 
-<section id="vList"><div class="row" style="display:none"><button class="btn g" id="xp">Xuất PDF tổng hợp</button><button class="btn g" id="xe">Xuất Excel bảng điểm</button></div><div id="ls"></div></section>
+<section id="vList"><div class="row" style="display:none"><button class="btn g" id="xp">Xuất PDF tổng hợp</button><button class="btn g" id="xe">Xuất Excel bảng điểm</button></div><div id="lsb" hidden style="margin-bottom:10px"><input id="lsq" type="search" autocomplete="off" placeholder="Tìm theo tên / số báo danh…"></div><div id="ls"></div></section>
 
 <section id="vDet"><div class="cd"><div class="row" style="align-items:center"><button class="btn g" id="pv" style="margin:0">‹ Trước</button><div class="mu" id="pos" style="text-align:center"></div><button class="btn g" id="nx" style="margin:0">Sau ›</button></div><p class="mu" style="margin:4px 0 8px;text-align:center">Vuốt trái/phải để chuyển bài</p><div class="sc" id="dsc"></div><div class="mu" id="ddt"></div><div class="er" id="dw" style="margin-top:6px"></div></div>
  <div class="cd"><canvas id="cv" width="1010" height="980"></canvas>
@@ -194,5 +193,4 @@
 <script src="js/i18n.js"></script>
 <script src="js/donate.js"></script>
 <script src="js/goc.js"></script>
-<script src="js/pwa.js"></script>
 </body></html>

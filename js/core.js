@@ -180,7 +180,7 @@ R.vMenu=()=>{const e=ex();
 };
 
 /* danh sách lớp */
-R.vClasses=()=>{$('#cll').innerHTML=clsSorted().map(c=>{const n=S.exams.filter(e=>e.cls==c.id).length;return`<div class="cd it" data-id="${c.id}"><div class="ic">🏫</div><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="mu">${c.students.length} học sinh</div>${(()=>{const R2=[...new Set(c.students.map(x=>rmFmt(x.room)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));return R2.length?`<div class="mu">${R2.length} phòng thi: ${esc(R2.join(', '))}</div>`:''})()}<div class="mu">${n} bài kiểm tra</div></div></div>`}).join('')||'<p class="mu">Chưa có lớp nào. Bấm nút + để tạo lớp và danh sách học sinh.</p>';
+R.vClasses=()=>{const cq=nrm($('#clq').value.trim());$('#cll').innerHTML=clsSorted().filter(c=>!cq||nrm(c.name).includes(cq)).map(c=>{const n=S.exams.filter(e=>e.cls==c.id).length;return`<div class="cd it" data-id="${c.id}"><div class="ic">🏫</div><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="mu">${c.students.length} học sinh</div>${(()=>{const R2=[...new Set(c.students.map(x=>rmFmt(x.room)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));return R2.length?`<div class="mu">${R2.length} phòng thi</div>`:''})()}<div class="mu">${n} bài kiểm tra</div></div></div>`}).join('')||(cq&&S.classes.length?'<p class="mu">Không tìm thấy lớp phù hợp.</p>':'<p class="mu">Chưa có lớp nào. Bấm nút + để tạo lớp và danh sách học sinh.</p>');
 };
 function addClass(){modal('Tạo danh sách học sinh',[{l:'Tên lớp',v:''}],([n])=>{if(!n){alert('Nhập tên lớp.');return false}
  if(S.classes.some(c=>c.name.toLowerCase()==n.toLowerCase())){alert('Lớp này đã có.');return false}

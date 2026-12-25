@@ -59,7 +59,7 @@ R.vStat2=()=>{const e=ex(),ks=stKeys(e),box=$('#st2');
   H=a=>(isG||gocOn(e))?[a[0],'Ánh xạ',...a.slice(1)]:a,
   pcl=k=>{const a=A[k];if(!a||!a[1])return cell('','pcl');const v=a[0]/a[1]*100,p=Math.round(v),lv=v>85?1:v>=40?2:v>=25?3:4;return`<span class="stc pcl dif${lv}">${p}%</span>`},
   
-an=(k,t)=>{const v=KA[k];if(v==null)return cell('');const x=(t==2&&v=='D'?'Đ':v)+(CF[k]?'⚠':'');return t==3?`<span class="stk">${esc(x)}</span>`:cell(esc(x),'an')};
+an=(k,t)=>{const v=KA[k];if(v==null)return cell('');const x=(t==2&&S.lang=='en'?(v=='D'?'T':v=='S'?'F':v):t==2&&v=='D'?'Đ':v)+(CF[k]?'⚠':'');return t==3?`<span class="stk">${esc(x)}</span>`:cell(esc(x),'an')};
  let h='';
  if(isG){const ms=[...new Set(e.map.rows.map(r=>r[0]))].filter(c=>!Object.keys(e.codes).some(k=>nzc(k)==nzc(c)));if(ms.length)h+=`<p class="er" style="text-align:center;margin:8px 12px">Mã đề trong file ánh xạ không có trong bài này: ${ms.map(esc).join(', ')}</p>`}
  if(e.n1>0){const c=isG?'1fr 1.7fr 1fr 1fr':(gocOn(e)?'1fr .9fr 1fr 1fr':'1fr 1fr 1fr');h+=`<div class="stp">Phần I</div>`+hd(c,H(['Câu','Đáp án','%']));
@@ -77,7 +77,7 @@ function stDlg(p,q,i){const m=$('#md');
 /* ===== cửa sổ lọc theo câu/ý: dòng danh sách + xem ảnh phiếu ===== */
 function qfSel(r){let t;
  if(QF.p==1){t=r.p1[QF.q];return !t||t=='-'?'—':t=='*'?'Tô nhiều ô':t}
- if(QF.p==2){t=(r.p2[QF.q]||'')[QF.i];return t=='D'?'Đ':t=='S'?'S':t=='*'?'Tô nhiều ô':'—'}
+ if(QF.p==2){t=(r.p2[QF.q]||'')[QF.i];return t=='D'?(S.lang=='en'?'T':'Đ'):t=='S'?(S.lang=='en'?'F':'S'):t=='*'?'Tô nhiều ô':'—'}
  t=r.p3[QF.q];return !t?'—':t=='*'?'Tô sai quy chế':String(t)}
 
 function qfBox(){const q=QF.q;

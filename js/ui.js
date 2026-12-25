@@ -39,7 +39,7 @@ function lpBind(box,sel,onTap,onLong){let tm=null,fired=false,sx=0,sy=0;
 
 {const _go=go;go=function(v){
   if(view=='vKeyEd'&&v!='vKeyEd'&&KE&&KE.dirty&&!confirm('Thay đổi chưa lưu sẽ bị mất. Thoát không lưu?'))return;
-  closePM();if(v=='vList'&&view!='vDet'){LF='';RF=''}if(v!='vList'&&v!='vDet')QF=null;if(v!='vNew'&&v!='vPick')COPY=null;if(v!='vKeyEd')KE=null;
+  closePM();if((v=='vClasses'&&view!='vClass')||(v!='vClasses'&&v!='vClass')){$('#clq').value='';$('#clb').hidden=true}if(v=='vList'&&view!='vDet'){LF='';RF=''}if((v=='vList'&&view!='vDet')||(v!='vList'&&v!='vDet')){$('#lsq').value='';$('#lsb').hidden=true}if(v!='vList'&&v!='vDet')QF=null;if(v!='vNew'&&v!='vPick')COPY=null;if(v!='vKeyEd')KE=null;
   _go(v);hdrSync(v)}}
 $('#ha').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.id=='hs'){const bx=$('#hsb');bx.hidden=!bx.hidden;if(bx.hidden){XHQ='';$('#hsq').value='';R.vHome()}else $('#hsq').focus()}
@@ -52,6 +52,14 @@ $('#ha').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
  else if(b.id=='hsh'){const e=ex();if(!Object.keys(e.codes).length)return alert('Chưa có mã đề nào để chia sẻ.');
   const go2=w=>{$('#sk').click();const x=$(w);x&&x.click()};
   showPM([{ic:MIC.qr,t:'Chia sẻ QrCode',fn:()=>go2('#shq')},{ic:MIC.xls,t:'Chia sẻ Excel (*.xlsx)',fn:()=>go2('#shx')}])}};
+
+/* Xem lại: tìm theo số báo danh / họ tên */
+$('#lsq').oninput=()=>R.vList();
+$('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.id!='lsr'||view!='vList')return;const bx=$('#lsb');bx.hidden=!bx.hidden;if(bx.hidden){$('#lsq').value='';R.vList()}else $('#lsq').focus()});
+
+/* Lớp học: tìm theo tên lớp */
+$('#clq').oninput=()=>R.vClasses();
+$('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.id!='clsr'||view!='vClasses')return;const bx=$('#clb');bx.hidden=!bx.hidden;if(bx.hidden){$('#clq').value='';R.vClasses()}else $('#clq').focus()});
 
 /* Kiểm tra: tìm kiếm, nhấn giữ -> Chỉnh sửa / Sao chép / Xoá */
 $('#vHome').insertAdjacentHTML('afterbegin','<div id="hsb" hidden style="margin-bottom:10px"><input id="hsq" placeholder="Tìm theo tên bài…"></div>');
