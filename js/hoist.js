@@ -11,7 +11,7 @@ function decode(V,t,Q){Q=Q||NDP();const f=v=>v<t,gp=vs=>pickG(vs,t,Q);
    return bad?'*':out.join('')})}}
 function NDP(){const d=(S&&S.nd)||{},cl=(x,lo,hi,df)=>{x=+x;return isFinite(x)&&x>0?Math.min(hi,Math.max(lo,x)):df};const b=cl(d.b,.10,.30,ND0.b);return{a:cl(d.a,.05,.30,ND0.a),b,c:cl(d.c,.40,.70,ND0.c),t:Math.round((.90-b)*1000)/1000}}
 function proc(c,pre){
- const{w,h,pix,mk:m0,alt}=pre||prep(c);if(!m0)return null;if((S.cs||'vhi')=='vhi'&&!cornSane(m0))return null;
+ const{w,h,pix,V,mk:m0,alt}=pre||prep(c);if(!m0)return null;if((S.cs||'vhi')=='vhi'&&!cornSane(m0))return null;
  const dd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let mk=m0,full;
  /* Loại phiếu do kiểu phiếu của bài quyết định (không đoán từ ô đen giữa phiếu, vì mỗi mẫu phiếu bố trí ô đen khác nhau):
     FORCE='full': bài đầy đủ → luôn định vị theo 4 góc ngoài cùng và đọc Số báo danh, mã đề.
@@ -23,7 +23,7 @@ function proc(c,pre){
    pa=q(MKF[0][0],MKF[0][1]),pb=q(MKF[1][0],MKF[1][1]),ca=alt(),rr=dd(m0[1],m0[0])*.05,
    near=p=>ca.filter(z=>dd(z,p)<rr).sort((a,b)=>dd(a,p)-dd(b,p))[0],a=near(pa),b=near(pb);
   if(a&&b){mk=[a,b,m0[2],m0[3]];full=true}}
- const Hm=homog(full?MKF:MK,mk),off=full?OFF:0,H=980+off,h0=Hm[0],h1=Hm[1],h2=Hm[2],h3=Hm[3],h4=Hm[4],h5=Hm[5],h6=Hm[6],h7=Hm[7];
+ const Tm=full?MKF:MK,Hm=refineH(homog(Tm,mk),Tm,mk,TK&&markers(V,w,h,Math.min(CORNP().tm,CORNP().fm*180),1,SMK)),off=full?OFF:0,H=980+off,h0=Hm[0],h1=Hm[1],h2=Hm[2],h3=Hm[3],h4=Hm[4],h5=Hm[5],h6=Hm[6],h7=Hm[7];
  const base=document.createElement('canvas');base.width=1010;base.height=H;
  const bx=base.getContext('2d'),id=bx.createImageData(1010,H),data=id.data,BG=new Uint8Array(1010*H);
  for(let y=0;y<H;y++){const yy=y-off,rowU=h1*yy+h2,rowV=h4*yy+h5,rowD=h7*yy+1,rBi=y*1010,rO=rBi*4;
@@ -76,7 +76,21 @@ function proc(c,pre){
  cs.sort((x,y)=>x-y);const fit=cs.length?cs[(cs.length*.7)|0]:0;
  const med=[...all].sort((a,b)=>a-b)[all.length>>1]||255,n=a=>a/med;
  return{full,base,fit,ofs:[O1,O2,O3,OS,OM],vals:{v1:v1.map(r=>r.map(n)),v2:v2.map(a=>a.map(r=>r.map(n))),v3:v3.map(o=>({mi:n(o.mi),cm:o.cm.map(n),dg:o.dg.map(c=>c.map(n))})),hd:hd&&{s:hd.s.map(r=>r.map(n)),m:hd.m.map(r=>r.map(n))}}}}
-function setLayout(l){if(!l){({MK,OFF,MKF,HS,HM,P1,P2,P3m,P3c,P3d}=DEFL);RT=1.2;SR2=30;NQ1=40;NQ2=8;NQ3=6;NHS=8;NHM=4;FORCE='';return}
+/* Căn chỉnh bằng tất cả ô đen: 4 góc + các vạch cạnh/đáy, khớp phối cảnh theo bình phương tối thiểu */
+function fitH(A,B){const M=[...Array(8)].map(()=>Array(9).fill(0));
+ A.forEach(([x,y],i)=>{const[u,v]=B[i],X=x/1000,Y=y/1000,U=u/1000,V=v/1000;
+  for(const r of[[X,Y,1,0,0,0,-U*X,-U*Y,U],[0,0,0,X,Y,1,-V*X,-V*Y,V]])for(let j=0;j<8;j++)for(let k=0;k<9;k++)M[j][k]+=r[j]*r[k]});
+ for(let i=0;i<8;i++){let p=i;for(let r=i+1;r<8;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];
+  for(let r=0;r<8;r++){if(r==i)continue;const f=M[r][i]/M[i][i];for(let k=i;k<9;k++)M[r][k]-=f*M[i][k]}}
+ const s=M.map((r,i)=>r[8]/r[i]);return[s[0],s[1],s[2]*1000,s[3],s[4],s[5]*1000,s[6]/1000,s[7]/1000]}
+const mapH=(H,[x,y])=>{const d=H[6]*x+H[7]*y+1;return[(H[0]*x+H[1]*y+H[2])/d,(H[3]*x+H[4]*y+H[5])/d]};
+function refineH(H,T,mk,c){if(!TK||!c)return H;const tol=Math.hypot(mk[1][0]-mk[0][0],mk[1][1]-mk[0][1])*.014,A=[],B=[];
+ for(const t of TK){const p=mapH(H,t);let b=null,bd=tol;for(const z of c){const d=Math.hypot(z[0]-p[0],z[1]-p[1]);if(d<bd){bd=d;b=z}}if(b){A.push(t);B.push(b)}}
+ if(A.length<6)return H;
+ const run=(a,b)=>fitH([...T,...a],[...mk,...b]);let R=run(A,B);
+ const ok=A.map((t,i)=>{const p=mapH(R,t);return Math.hypot(p[0]-B[i][0],p[1]-B[i][1])<tol*.5});
+ return run(A.filter((_,i)=>ok[i]),B.filter((_,i)=>ok[i]))}
+function setLayout(l){TK=l&&l.tk||null;ASP=l&&l.asp||1;if(!l){({MK,OFF,MKF,HS,HM,P1,P2,P3m,P3c,P3d}=DEFL);RT=1.2;SR2=30;NQ1=40;NQ2=8;NQ3=6;NHS=8;NHM=4;FORCE='';return}
  NQ1=l.p1.length;NQ2=l.p2.length;NQ3=l.p3m.length;NHS=l.hs?l.hs.length:8;NHM=l.hm?l.hm.length:4;FORCE=l.force||'';MK=l.MK;MKF=l.MKF;OFF=l.OFF;RT=l.RT;SR2=l.sr2||30;P1=(q,c)=>l.p1[q][c];P2=(q,r,s)=>l.p2[q][r][s];P3m=q=>l.p3m[q];P3c=(q,j)=>l.p3c[q][j];P3d=(q,c,d)=>l.p3d[q][c][d];
  HS=l.hs?(c,d)=>l.hs[c][d]:()=>[-9999,-9999];HM=l.hm?(c,d)=>l.hm[c][d]:()=>[-9999,-9999]}
 function pclsBack(){const p=PCLS;PCLS=null;const e=S.exams.find(x=>x.id==p.eid);if(!e)return go('vHome');S.cur=e.id;DET=p.rid;go('vDet')}

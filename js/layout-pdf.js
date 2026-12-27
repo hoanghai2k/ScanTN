@@ -13,7 +13,7 @@ function analyzeGray(V,w,h,mean,Z){
  let mkc=markers(V,w,h,Math.min(110,mean*.45),1);
  if(mkc.length<4)return bad('Không tìm thấy đủ các ô vuông đen định vị ở góc phiếu.');
  /* phiếu hơi nghiêng: xoay thẳng theo 2 ô đen dưới cùng */
- const b0=mkc.reduce((b,p)=>p[0]-p[1]<b[0]-b[1]?p:b),b1=mkc.reduce((b,p)=>p[0]+p[1]>b[0]+b[1]?p:b),th0=Math.atan2(b1[1]-b0[1],b1[0]-b0[0]),cT=Math.cos(th0),sT=Math.sin(th0),rot=p=>Math.abs(th0)<.002||Math.abs(th0)>.1?p:[p[0]*cT+p[1]*sT,-p[0]*sT+p[1]*cT];
+ const b0=mkc.reduce((b,p)=>p[0]-p[1]<b[0]-b[1]?p:b),b1=mkc.reduce((b,p)=>p[0]+p[1]>b[0]+b[1]?p:b),th0=Math.atan2(b1[1]-b0[1],b1[0]-b0[0]),cT=Math.cos(th0),sT=Math.sin(th0),rot=p=>Math.abs(th0)<.002||Math.abs(th0)>.1?p:[p[0]*cT+p[1]*sT,-p[0]*sT+p[1]*cT,p[2],p[3]];
  mkc=mkc.map(rot);
  const t=Math.min(190,mean*.8),lo=w*.0085,hi=w*.032;
  let cs=comps(V,w,h,t,o=>{const f=o.a/(o.bw*o.bh),r=o.bw/o.bh;return o.bw>=lo&&o.bw<=hi&&o.bh>=lo&&o.bh<=hi&&r>.75&&r<1.34&&f>.08&&f<.66});
@@ -98,14 +98,18 @@ function analyzeGray(V,w,h,mean,Z){
   else{for(const k of[2.6,2.9,3.2,3.5]){const r=parse(k*d);if(r.err){err=r.err;continue}P=r;break}
   if(!P)return bad(err)}
  const{r1,r2,q3}=P;let{hs,hm}=P;
- const pk=f=>mkc.reduce((b,p)=>f(p)<f(b)?p:b),TL=pk(p=>p[0]+p[1]),TR=pk(p=>-(p[0]-p[1])),BL=pk(p=>p[0]-p[1]),BR=pk(p=>-(p[0]+p[1]));
+ const CR=corners(mkc,w);if(!CR)return bad('Không xác định được 4 ô đen ở 4 góc phiếu.');
+ const[TL,TR,BL,BR]=CR;
  if(Math.hypot(TR[0]-TL[0],TR[1]-TL[1])<w*.3||Math.hypot(BL[0]-TL[0],BL[1]-TL[1])<h*.3)return bad('Không xác định được 4 ô vuông đen ở 4 góc phiếu.');
  const yI=Math.min(...r1.map(r=>r[0][1])),near=(p,B)=>Math.abs(p[0]-B[0])<.03*w&&p[1]>Math.min(TL[1],TR[1])+.02*h&&p[1]<yI-.3*d;
  const al=mkc.filter(p=>near(p,BL)).sort((a,b)=>b[1]-a[1])[0],ar=mkc.filter(p=>near(p,BR)).sort((a,b)=>b[1]-a[1])[0],cut=!!(al&&ar&&Math.abs(al[1]-ar[1])<2.5*d);
  const xL=((cut?al[0]:TL[0])+BL[0])/2,xR=((cut?ar[0]:TR[0])+BR[0])/2,yT=cut?(al[1]+ar[1])/2:(TL[1]+TR[1])/2,yB=(BL[1]+BR[1])/2,sx=945/(xR-xL),sy=924/(yB-yT);
  const T=p=>[Math.round((38+(p[0]-xL)*sx)*10)/10,Math.round((24+(p[1]-yT)*sy)*10)/10],M=a=>a.map(v=>Array.isArray(v[0])?M(v):T(v));
  const MK=[[38,24],[983,24],[38,948],[983,948]],tl=T(TL),tr=T(TR);
- const lay={v:1,cut,MK,MKF:cut?[tl,tr,MK[2],MK[3]]:MK,OFF:cut?Math.ceil(-Math.min(tl[1],tr[1]))+14:0,RT:cut?Math.round(((948-tl[1])/945+.978)/2*1000)/1000:0,
+ /* lưu thêm các vạch đen cạnh phải/trái và đáy để căn chỉnh khi quét */
+ const ed=(p,a,b,k)=>{const u=(p[1-k]-a[1-k])/((b[1-k]-a[1-k])||1);return u>.01&&u<.99&&Math.abs(p[k]-a[k]-(b[k]-a[k])*u)<.045*(k?h:w)},
+  tk=markers(V,w,h,Math.min(110,mean*.45),1,SMK).map(rot).filter(p=>ed(p,TL,BL,0)||ed(p,TR,BR,0)||ed(p,BL,BR,1)).map(T);
+ const lay={v:1,tk,asp:Math.round(sx/sy*1000)/1000,cut,MK,MKF:cut?[tl,tr,MK[2],MK[3]]:MK,OFF:cut?Math.ceil(-Math.min(tl[1],tr[1]))+14:0,RT:cut?Math.round(((948-tl[1])/945+.978)/2*1000)/1000:0,
   sr2:Math.max(9,Math.min(30,Math.pow(.4*d*sx,2))),p1:M(r1),p2:M(r2),p3m:q3.map(q=>T(q.m)),p3c:q3.map(q=>M(q.c)),p3d:q3.map(q=>M(q.d)),hs:hs&&M(hs),hm:hm&&M(hm)};
  return{ok:true,lay,info:{cut,header:!!hs,d:Math.round(d),n1:r1.length,n2:r2.length,n3:q3.length,hs:hs?hs.length:0,hm:hm?hm.length:0}}}
 

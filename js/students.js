@@ -110,6 +110,8 @@ function warns(e,r){const w=[];if(dupSbd(e,r))w.push({k:0,m:`Cảnh báo - Số 
  for(let q=0;q<e.n3;q++){const s=r.p3[q]||'',m=!s?'chưa tô':s.includes('*')?'tô sai quy chế (nhiều ô trong một cột, hoặc bỏ trống cột ở giữa)':/^-?,|^-$|,$/.test(s)?'cách tô không hợp lệ (dấu phẩy/dấu trừ sai chỗ)':'';if(m)w.push({k:3,q,g:m=='chưa tô'?'Câu chưa tô':'Câu '+m,p:3,n:String(q+1),m:`Phần III câu ${q+1}: ${m}`})}
  return w}
 /* nhận diện phiếu */
+let ASP=1; /* tỉ lệ thật của mẫu phiếu */
+let TK=null; /* vạch chữ nhật đen ở cạnh/đáy phiếu (toạ độ mẫu) */
 let MK=[[38,24],[983,24],[38,948],[983,948]];
 let OFF=430,MKF=[[37,-415.5],[983,-415.5],[38,948],[983,948]];
 let HS=(c,d)=>[708.5+19.46*c,-277.9+28.14*d],HM=(c,d)=>[883.5+19.65*c,-277.9+28.14*d];
@@ -129,9 +131,10 @@ const layOf=(q,m)=>{const l=q&&q.lay;if(!l)return null;m=m||modeOf(q);
  if(m=='cut')return Object.assign({},l,{force:'cut'}); /* bài cắt phách: luôn đọc theo phần cắt */
  return l};
 const useLay=e=>{const p=e&&S.papers.find(x=>x.id==e.type);setLayout(p&&p.lay?layOf(p,modeOf(p,e)):null)};
-const CP={std:{tm:110,fm:.45,ta:215,fa:.85,fill:.78,rlo:.42,rhi:2.4,sz0:.009,sz1:.07},
- hi:{tm:150,fm:.58,ta:225,fa:.90,fill:.70,rlo:.36,rhi:2.8,sz0:.008,sz1:.075},
- vhi:{tm:185,fm:.72,ta:235,fa:.95,fill:.60,rlo:.30,rhi:3.3,sz0:.007,sz1:.085}};
+const CP={std:{tm:110,fm:.45,ta:215,fa:.85,fill:.78,rlo:.42,rhi:2.4,sz0:.006,sz1:.07},
+ hi:{tm:150,fm:.58,ta:225,fa:.90,fill:.70,rlo:.36,rhi:2.8,sz0:.0055,sz1:.075},
+ vhi:{tm:185,fm:.72,ta:235,fa:.95,fill:.60,rlo:.30,rhi:3.3,sz0:.005,sz1:.085}};
+const SMK={sz0:.0035,sz1:.04,rlo:.5,rhi:3,fill:.7}; /* vạch chữ nhật nhỏ */
 const CORNP=l=>CP[l||(S&&S.cs)||'vhi']||CP.vhi;
 const _mkBuf={n:0,seen:null,st:null},_prepV={n:0,V:null},COS16=Float64Array.from({length:16},(_,a)=>Math.cos(a*Math.PI/8)),SIN16=Float64Array.from({length:16},(_,a)=>Math.sin(a*Math.PI/8)),COS8=Float64Array.from({length:8},(_,a)=>Math.cos(a*Math.PI/4)),SIN8=Float64Array.from({length:8},(_,a)=>Math.sin(a*Math.PI/4));
 function markers(V,w,h,t,raw,K){K=K||CP.std;
@@ -147,10 +150,17 @@ function markers(V,w,h,t,raw,K){K=K||CP.std;
    if(y>0&&!seen[p-w]&&V[p-w]<t){seen[p-w]=1;st[sp++]=p-w}
    if(y<h-1&&!seen[p+w]&&V[p+w]<t){seen[p+w]=1;st[sp++]=p+w}}
   const bw=x1-x0+1,bh=y1-y0+1;
-  if(bw>minSz&&bw<maxSz&&bh>minSz&&bh<maxSz&&bw/bh>rlo&&bw/bh<rhi&&a/(bw*bh)>fill)c.push([(x0+x1)/2,(y0+y1)/2,Math.max(bw,bh)])}
+  if(bw>minSz&&bw<maxSz&&bh>minSz&&bh<maxSz&&bw/bh>rlo&&bw/bh<rhi&&a/(bw*bh)>fill)c.push([(x0+x1)/2,(y0+y1)/2,Math.max(bw,bh),bw/bh])}
  if(raw)return c;
  return corners(c,w)}
+/* Ưu tiên 4 ô VUÔNG đen; không có mới xét cả ô chữ nhật.
+   Khung 4 ô vuông phải rộng và cao gần bằng khung ngoài cùng (tránh nhận nhầm ô tròn tô đậm làm ô định vị). */
 function corners(c,w){
+ const all=cornersOf(c,w),sq=cornersOf(c.filter(p=>p[3]>.8&&p[3]<1.25),w);
+ if(!sq||!all)return sq||all;
+ const d=(m,a,b)=>Math.hypot(m[a][0]-m[b][0],m[a][1]-m[b][1]);
+ return[[0,1],[2,3],[0,2],[1,3]].every(([a,b])=>d(sq,a,b)>=.92*d(all,a,b))?sq:all}
+function cornersOf(c,w){
  if(c.length<4)return null;
  const pk=f=>c.reduce((b,p)=>f(p)<f(b)?p:b);
  const r=[pk(p=>p[0]+p[1]),pk(p=>-(p[0]-p[1])),pk(p=>p[0]-p[1]),pk(p=>-(p[0]+p[1]))];
@@ -168,7 +178,7 @@ function cornSane(m){try{const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),T=d(m[0]
  if(Math.min(T,B)/Math.max(T,B)<.8||Math.min(Lf,Rt)/Math.max(Lf,Rt)<.8)return false;
  const ar=(Lf+Rt)/(T+B),rt=A=>d(A[2],A[0])/d(A[1],A[0]),cand=[];
  if(FORCE=='cut')cand.push(rt(MK));else if(FORCE=='full')cand.push(rt(MKF));else{cand.push(rt(MK));cand.push(rt(MKF))}
- return cand.some(r=>r>0&&Math.abs(ar/r-1)<.18)}catch(e){return true}}
+ return cand.some(r=>r>0&&Math.abs(ar/(r*ASP)-1)<.18)}catch(e){return true}}
 
 const ND0={a:.10,b:.15,c:.60};let ALQ=[],ALHOLD=false;
 
