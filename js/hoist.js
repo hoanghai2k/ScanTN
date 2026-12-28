@@ -133,7 +133,10 @@ function p3Marks(q,ans,key,all,showKey,mark,OK,BAD){
 function paint(cv,DI,e,r,g,wn){layFor(e,r);const fl=r.full,H=fl?980+OFF:980;cv.width=1010;cv.height=H;const x=cv.getContext('2d');
  if(!DI){x.fillStyle='#888';x.fillRect(0,0,1010,H);return}
  x.drawImage(DI,0,0);if(fl)x.translate(0,OFF);x.lineWidth=3;const k=e.codes[r.made];
- if(fl&&r.hs){x.strokeStyle='#1976d2';[[r.hs,HS],[r.hm,HM]].forEach(([t,F])=>[...t].forEach((ch,c)=>{if(/\d/.test(ch)){const p=F(c,+ch);x.beginPath();x.arc(p[0],p[1],9,0,7);x.stroke()}}))}
+ if(fl){x.strokeStyle='#1976d2';/* khoanh theo SBD, mã đề hiện tại (máy đọc hoặc nhập tay) */
+  [[r.sbd,r.hs,NHS,HS],[r.made,r.hm,NHM,HM]].forEach(([val,auto,n,F])=>{val=String(val||'').trim();if(!/^\d+$/.test(val))return;
+   const t=auto&&String(auto).replace(/\D/g,'')===val?String(auto):val.padStart(n,' ').slice(-n);
+   [...t].forEach((ch,c)=>{if(/\d/.test(ch)){const p=F(c,+ch);x.beginPath();x.arc(p[0],p[1],9,0,7);x.stroke()}})})}
  x.fillStyle='rgba(255,196,0,.4)';wn.forEach(w=>{if(w.k==1){const p=P1(w.q,0);x.fillRect(p[0]-38,p[1]-12,P1(w.q,3)[0]-p[0]+76,24)}else if(w.k==2)w.i.forEach(i=>{const a=P2(w.q,i,0),b=P2(w.q,i,1);x.fillRect(a[0]-14,a[1]-12,b[0]-a[0]+28,24)});else if(w.k==3){const p=P3m(w.q);x.fillRect(p[0]-23,p[1]-41,125,26)}});
  const OK='#1b8a4b',BAD='#d32f2f',OR='#f59e0b',BL='#1976d2',ring=(p,c,d)=>{x.strokeStyle=c;x.setLineDash(d?[4,3]:[]);x.beginPath();x.arc(p[0],p[1],10,0,7);x.stroke()};
  for(let q=0;q<e.n1;q++){const a=r.p1[q],kk=k&&k.p1[q];

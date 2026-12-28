@@ -2,8 +2,8 @@
 #hadd,#dkh{display:none}
 body.vmain header{position:sticky}
 body.vmain #dkh{display:flex;gap:10px;align-items:center;position:absolute;right:8px;top:8px}
-#uimode{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.95);color:#1e6fd0;cursor:pointer}
-header #uimode{color:#1e6fd0}
+#uimode{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.95);color:var(--ac);cursor:pointer}
+header #uimode{color:var(--ac)}
 html:not(.uipc) body.vmain header{padding-left:52px;padding-right:52px}
 html.uipc main,html.uipc main.wp,html.uipc main.wide{max-width:none;padding-left:24px;padding-right:24px}
 html.uipc #fab{visibility:hidden;pointer-events:none}
@@ -14,20 +14,13 @@ html.uipc body.vmain #dkh{display:flex;gap:10px;align-items:center;position:abso
 html.uipc #dkh .gearbtn{background:rgba(255,255,255,.95)}
 html.uipc #dkh .cfbtn{width:auto;margin:0;height:42px;padding:0 16px;border-radius:14px;white-space:nowrap}
 html.uipc body.vmain .verfoot{display:none}
-html.uipc #mmg{display:flex;justify-content:center;align-items:flex-end;gap:18px;height:calc(100vh - 230px);min-height:300px;padding:0}
-html.uipc #mmg .mmb{flex:none;width:var(--w,150px);align-self:center;transition:width .1s ease-out,transform .1s ease-out}
 html.uipc #exl,html.uipc #cll,html.uipc #ct,html.uipc #ls,html.uipc #pkl,html.uipc .sset{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(340px,calc(25% - 14px)),1fr));gap:14px;align-content:start}
 html.uipc #exl>.cd,html.uipc #cll>.cd,html.uipc #ct>.cd,html.uipc #ls>.cd,html.uipc #pkl>.cd{margin:0}
 html.uipc #exl>p,html.uipc #cll>p,html.uipc #ct>p,html.uipc #ls>p,html.uipc #pkl>p,html.uipc #exl>.mu,html.uipc #cll>.mu,html.uipc #ct>.mu,html.uipc #ls>.mu,html.uipc .sset>.sgh{grid-column:1/-1}
 html.uipc .sset{gap:0 14px}
-html.uipc #mn{display:flex;justify-content:center;align-items:center;gap:18px;height:calc(100vh - 230px);min-height:300px}
-html.uipc #mn>.cd{flex:none;width:var(--w,150px);aspect-ratio:1;margin:0;flex-direction:column;justify-content:center;text-align:center;padding:10px;border-radius:20px;transition:width .1s ease-out}
-html.uipc #mn>.cd>b{flex:none}
 html.uipc #kb{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(280px,calc(25% - 14px)),1fr));gap:14px;align-content:start}
 html.uipc #kb>.kc{margin:0}
 html.uipc #kb>p{grid-column:1/-1}
-html.uipc #kce{columns:3 340px;column-gap:28px}
-html.uipc #kce>*{break-inside:avoid}
 html.uipc #st.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;background:none;border:0;padding:0}
 html.uipc #st.cols>*{grid-column:1/-1}
 html.uipc #st.cols>.stbox{grid-column:auto;min-width:0;overflow-x:auto;background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px}
@@ -47,3 +40,35 @@ html.uipc body.vmain header{padding-left:310px;padding-right:310px}
 html.uipc body.vmain #ti{font-size:clamp(22px,2.3vw,34px)}
 html.uipc body.vmain #ti .slg{font-size:16px}
 }
+
+/* ô menu lớn, dàn 1 hàng gần hết chiều ngang */
+html.uipc #mmg,html.uipc #mn{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:20px;width:100%;max-width:none;margin:0;padding:0;height:calc(100vh - 230px);min-height:260px}
+html.uipc #mmg .mmb,html.uipc #mn>.cd{flex:none;width:var(--w,160px);height:var(--w,160px);max-width:none;min-height:0;margin:0;border-radius:22px;transition:transform .12s ease-out}
+html.uipc #mmg .mmb{font-size:calc(var(--w,160px)*.085)}
+html.uipc #mmg .mmb svg{width:calc(var(--w,160px)*.3);height:calc(var(--w,160px)*.3)}
+html.uipc #mn>.cd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--w,160px)*.08);text-align:center;padding:10px;background:var(--ac);border-color:var(--ac);color:#fff}
+html.uipc #mn>.cd>*{flex:none}
+html.uipc #mn>.cd>:first-child{width:calc(var(--w,160px)*.38);height:calc(var(--w,160px)*.38);display:grid;place-items:center;border-radius:50%;background:#fff;font-size:calc(var(--w,160px)*.2)}
+html.uipc #mn>.cd b{color:#fff;font-size:calc(var(--w,160px)*.09)}
+/* mã đề: như trên điện thoại */
+html.uipc #kce{max-width:640px;margin-left:auto;margin-right:auto}
+/* trả lời + thống kê chi tiết: mỗi phần một cột */
+html.uipc #kce.parts,html.uipc #st2.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start;max-width:none}
+html.uipc #kce.parts>*,html.uipc #st2.parts>*{grid-column:1/-1;min-width:0}
+html.uipc #kce.parts>.pbox,html.uipc #st2.parts>.pbox{grid-column:auto}
+/* biểu đồ cao bằng bảng phổ điểm */
+html.uipc #st.cols{align-items:stretch}
+html.uipc #st.cols>.stbox{display:flex;flex-direction:column}
+html.uipc #st.cols>.stbox>.mu:first-child{margin-top:0!important}
+/* mục hiển thị: tiêu đề một hàng riêng */
+html.uipc #vXemLai .sset>:first-child{grid-column:1/-1}
+/* giao diện app: (1,2,3) | (4,5) */
+html.uipc #vCus .sset>*{grid-column:1/-1}
+html.uipc #vCus .sset>div:first-child{columns:2 320px;column-gap:48px;column-rule:1px solid var(--ln)}
+html.uipc #vCus .sset>div:first-child>*{break-inside:avoid}
+html.uipc #vCus .sset .colbrk{break-before:column;margin-top:4px}
+/* Mẫu Excel, Chia sẻ dữ liệu, Ảnh phiếu: ô lớn giữa màn hình như menu chính */
+html.uipc .mmg2:not([hidden]){display:flex;justify-content:center;align-items:center;gap:28px;padding:0;min-height:calc(100vh - 260px)}
+html.uipc .mmg2 .mmb{flex:none;width:var(--w,160px);height:var(--w,160px);max-width:none;min-height:0;margin:0;border-radius:22px;font-size:calc(var(--w,160px)*.085);transition:transform .12s ease-out}
+html.uipc .mmg2 .mmb svg{width:calc(var(--w,160px)*.3);height:calc(var(--w,160px)*.3)}
+html.uipc #vPhoto .mmg2:not([hidden]){min-height:calc(100vh - 380px)}

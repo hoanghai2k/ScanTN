@@ -13,10 +13,12 @@
  gear.addEventListener('click',()=>{if(box.contains(gear))go('vSettings')});
  /* hiệu ứng dock dùng chung cho menu chính và menu bài kiểm tra */
  const mn=q('#mn'),sel=g=>[...g.children].filter(b=>b.offsetParent);
- const size=(g,x)=>{if(!pc)return;const t=sel(g),n=t.length,w=Math.min(180,Math.floor((innerWidth-200)/7)),r=g.getBoundingClientRect();
-  t.forEach((b,i)=>{const c=r.left+r.width/2+(i-(n-1)/2)*(w+18),k=x==null?0:Math.max(0,1-Math.abs(x-c)/(w*2));
-   b.style.setProperty('--w',w*(1+.35*Math.sin(k*Math.PI/2))+'px')})};
- const docks=[grid,mn],all=()=>docks.forEach(g=>size(g));
+ const size=(g,x)=>{if(!pc)return;const t=sel(g);
+  const w=Math.max(96,Math.floor(Math.min((innerWidth-48-24-5*20)/6,innerHeight-280)));
+  t.forEach(b=>b.style.setProperty('--w',w+'px'));
+  t.forEach(b=>{const r=b.getBoundingClientRect(),k=x==null?0:Math.max(0,1-Math.abs(x-(r.left+r.width/2))/(w*1.6));
+   b.style.transform=k?`scale(${1+.1*Math.sin(k*Math.PI/2)})`:''})};
+ const docks=[grid,mn,...document.querySelectorAll('.mmg2')],all=()=>docks.forEach(g=>size(g));
  docks.forEach(g=>{g.addEventListener('mousemove',e=>size(g,e.clientX));g.addEventListener('mouseleave',()=>size(g));
   new MutationObserver(all).observe(g.parentElement,{attributes:true,childList:true,subtree:true,attributeFilter:['class']})});
  new MutationObserver(all).observe(mn,{childList:true});
@@ -24,10 +26,28 @@
  const st=q('#st'),title=n=>n.matches('.mu[style*="font-weight:600"]');
  const cols=()=>{if(!pc||st.querySelector(':scope>.stbox'))return;let box=null;
   [...st.children].forEach(n=>{if(title(n)){box=document.createElement('div');box.className='stbox';st.insertBefore(box,n)}if(box)box.appendChild(n)});
-  st.classList.toggle('cols',!!box)};
+  st.classList.toggle('cols',!!box);
+  st.querySelectorAll(':scope>.stbox').forEach(b=>{const l=b.lastElementChild;});
+  requestAnimationFrame(fitBar)};
+ /* kéo biểu đồ cột cao bằng bảng phổ điểm (giãn hàng, chữ không méo) */
+ const fitBar=()=>{const t=st.querySelector('.stbox table'),v=[...st.querySelectorAll('.stbox>svg')].find(x=>x.querySelector('rect'));
+  if(!pc||!t||!v)return;const o=v.dataset.org||(v.dataset.org=v.outerHTML),n=new DOMParser().parseFromString(o,'text/html').body.firstChild;
+  v.setAttribute('viewBox',n.getAttribute('viewBox'));v.innerHTML=n.innerHTML;
+  const b=v.getBoundingClientRect(),k=b.height?t.getBoundingClientRect().height/b.height:0;if(k<=1)return;
+  const vb=v.getAttribute('viewBox').split(' ').map(Number);vb[3]*=k;v.setAttribute('viewBox',vb.join(' '));
+  v.querySelectorAll('rect,text').forEach(e=>['y','height'].forEach(a=>{if(e.hasAttribute(a))e.setAttribute(a,e.getAttribute(a)*k)}))};
+ addEventListener('resize',fitBar);
  new MutationObserver(()=>{if(!st.querySelector(':scope>.stbox'))st.classList.remove('cols');cols()}).observe(st,{childList:true});
+ /* mỗi phần (tiêu đề + nội dung) một cột */
+ const parts=[['#kce','.kh'],['#st2','.stp']].map(([id,head])=>{const el=q(id);
+  const run=()=>{if(!pc||el.querySelector(':scope>.pbox'))return;let cur=null;
+   [...el.children].forEach(n=>{if(n.matches(head)){cur=document.createElement('div');cur.className='pbox';el.insertBefore(cur,n)}if(cur)cur.appendChild(n)});
+   el.classList.toggle('parts',!!cur)};
+  new MutationObserver(()=>{if(!el.querySelector(':scope>.pbox'))el.classList.remove('parts');run()}).observe(el,{childList:true});return run});
+ /* Giao diện app: từ mục 4 sang cột thứ hai */
+ document.querySelectorAll('#vCus .sp').forEach(e=>{if(e.textContent.trim().startsWith('4.'))e.classList.add('colbrk')});
  const place=()=>{const to=pc?box:foot;to.append(gear,cf);
-  docks.forEach(g=>sel(g).forEach(b=>b.style.removeProperty('--w')));sync();all();cols()};
+  docks.forEach(g=>[...g.children].forEach(b=>{b.style.removeProperty('--w');b.style.transform=''}));sync();all();cols();parts.forEach(f=>f())};
  const ico=p=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
  const PHONE=ico('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),PC=ico('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>');
  const mode=document.createElement('button');mode.id='uimode';mode.type='button';box.appendChild(mode);
