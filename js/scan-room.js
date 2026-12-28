@@ -1,26 +1,26 @@
 /* ===== quét theo số phòng: nhập tay tên phòng trước khi quét, phiếu tự gán r.room ===== */
 function RM(){return S.rm&&typeof S.rm=='object'?S.rm:(S.rm={on:false,name:''})}
-function rmOn(){return false}
+function rmOn(){return !!RM().on}
+/* phòng trong danh sách lớp của bài + phòng đã gán cho phiếu đã quét */
+function rmList(e){if(!e)return[];const c=e.cls&&cls(e.cls),m=new Set(rmNames(e));if(c)c.students.forEach(s=>{const k=rmFmt(s.room);if(k)m.add(k)});return [...m].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))}
 const rmFmt=t=>{t=String(t==null?'':t).trim();if(!t)return'';const x=t.replace(/^ph[òo]ng(\s*thi)?\s*[:.\-]?\s*/i,'').trim();return x?'Phòng '+x:''};
 const stuRoom=(e,sbd)=>{const c=e&&e.cls&&cls(e.cls),k=nsb(sbd);if(!c||!k)return'';const x=c.students.find(y=>nsb(y.sbd)==k);return x&&x.room?rmFmt(x.room):''};
-function curRoom(){return rmOn()?rmFmt(S.rm.name):''}
+function curRoom(){if(!rmOn())return'';const ks=rmList(ex()),n=rmFmt(S.rm.name);return ks.includes(n)?n:(ks[0]||'')}
 function rmNames(e){const m=new Set();e.res.forEach(r=>{const k=rmFmt(r.room);if(k)m.add(k)});return [...m].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))}
 function rmCnt(e,k){return e.res.filter(r=>rmFmt(r.room)==k).length}
-function rmRender(e){const inp=$('#rmin'),nm=curRoom();if(document.activeElement!==inp&&inp.value!==(S.rm.name||''))inp.value=S.rm.name||'';
- const nx=nm.replace(/(\d+)(?!.*\d)/,n=>String(+n+1));inp.placeholder=nm&&nx!==nm?'Phòng tiếp theo, VD: '+nx:'VD: Phòng 1';
- $('#rmch').innerHTML=rmNames(e).map(k=>`<span class="chip${k==nm?' on':''}" data-k="${esc(k)}">${esc(k)} · ${rmCnt(e,k)} bài</span>`).join('');
- const no=e.res.filter(r=>!String(r.room||'').trim()).length,st=$('#rmst');
- st.className=nm?'mu':'mu er';
- st.textContent=(nm?'Đang quét: '+nm+' (đã có '+rmCnt(e,nm)+' bài)':'Chưa nhập số phòng. Hãy nhập số phòng trước khi quét.')+' · Tổng: '+e.res.length+' bài'+(no?' · chưa có phòng: '+no:'')}
+function rmRender(e){const nm=curRoom(),ks=rmList(e),st=$('#rmst');
+ $('#rmch').innerHTML=ks.length?ks.map(k=>`<span class="chip${k==nm?' on':''}" data-k="${esc(k)}">${esc(k)} · ${rmCnt(e,k)} bài</span>`).join(''):'<p class="mu er">Danh sách lớp chưa có số phòng. Hãy nhập cột Phòng thi trong danh sách lớp trước.</p>';
+ const no=e.res.filter(r=>!String(r.room||'').trim()).length;
+ st.className='mu';st.textContent='Tổng đã quét: '+e.res.length+' bài'+(no?' · chưa có phòng: '+no:'')}
 
-document.querySelectorAll('input[name=sb]').forEach(i=>i.onchange=()=>{S.sb=Object.assign({on:false,code:''},S.sb,{on:i.value=='code'});RM().on=i.value=='room';save();bmRender();if(i.value=='room'&&!curRoom())setTimeout(()=>$('#rmin').focus(),60)});
+document.querySelectorAll('input[name=sb]').forEach(i=>i.onchange=()=>{S.sb=Object.assign({on:false,code:''},S.sb,{on:i.value=='code'});RM().on=i.value=='room';save();bmRender();});
 $('#rmin').oninput=ev=>{RM().name=ev.target.value;rmRender(ex())};
 $('#rmin').onchange=()=>{RM().name=String(RM().name||'').trim();save();rmRender(ex())};
 $('#rmin').onkeydown=ev=>{if(ev.key=='Enter'){ev.preventDefault();$('#rmin').blur()}};
 $('#rmch').onclick=ev=>{const c=ev.target.closest('.chip');if(!c)return;RM().name=c.dataset.k;save();rmRender(ex())};
-$('#rmnx').onclick=()=>{const e=ex(),nm=curRoom();if(!nm){sm('Hãy nhập số phòng trước.',1);$('#rmin').focus();return}RM().name='';save();$('#rmin').value='';rmRender(e);sm('Đã xong '+nm+' ('+rmCnt(e,nm)+' bài). Hãy nhập số phòng tiếp theo rồi quét.');$('#rmin').focus()};
-$('#ff').addEventListener('click',ev=>{if(rmOn()&&!(S.sb&&S.sb.on)&&!curRoom()){ev.preventDefault();sm('Chưa nhập số phòng. Hãy nhập số phòng ở trên rồi quét.',1);$('#rmin').focus()}});
-$('#bdir').addEventListener('click',ev=>{if(rmOn()&&!(S.sb&&S.sb.on)&&!curRoom()){ev.stopImmediatePropagation();sm('Chưa nhập số phòng. Hãy nhập số phòng ở trên rồi quét.',1);$('#rmin').focus()}},true);
+$('#rmnx').onclick=()=>{const e=ex(),nm=curRoom();if(!nm){sm('Hãy nhập số phòng trước.',1);$('#rmin').focus();return}RM().name='';save();$('#rmin').value='';rmRender(e);sm('Đã xong '+nm+' ('+rmCnt(e,nm)+' bài). Hãy nhập số phòng tiếp theo rồi quét.');};
+$('#ff').addEventListener('click',ev=>{if(rmOn()&&!(S.sb&&S.sb.on)&&!curRoom()){ev.preventDefault();sm('Chưa có phòng để quét. Hãy nhập số phòng trong danh sách lớp.',1);}});
+$('#bdir').addEventListener('click',ev=>{if(rmOn()&&!(S.sb&&S.sb.on)&&!curRoom()){ev.stopImmediatePropagation();sm('Chưa có phòng để quét. Hãy nhập số phòng trong danh sách lớp.',1);}},true);
 $('#bmch').onclick=ev=>{const c=ev.target.closest('.chip');if(!c)return;S.sb.code=c.dataset.k;save();bmRender()};
 $('#bmnx').onclick=()=>{const ks=bmCodes(ex()),i=ks.indexOf(S.sb.code);S.sb.code=ks[(i+1)%ks.length];save();bmRender();sm('Đã chuyển sang mã đề '+S.sb.code+'. Quét chồng bài của mã đề này.')};
 let LASTSZ='';
@@ -35,7 +35,7 @@ async function scanFile(f,i){const im=await loadImg(f),k=Math.min(1,1400/Math.ma
 async function doScan(fs,noSb,room){const newR=[];let ow=0;if(!fs.length||LOCK())return;await LICREADY;{const rm=licRemain();if(rm<=0){licBlock();return}if(fs.length>rm){fs=Array.from(fs).slice(0,rm);toast('Bản dùng thử: chỉ còn '+rm+' bài nên chỉ chấm '+rm+' ảnh đầu.')}}let am=()=>autos.size?' ✔ Tự nhận ra phiếu "'+[...autos].join('", "')+'" (khác mẫu đã chọn cho bài) nên đã chấm theo đúng mẫu đó.':'';
  const e=ex(),one=fs.length==1;let ok=0,nf=0,last=null;const bad=[],hints=new Set(),autos=new Set(),diff=[];
  const sbOn=!noSb&&S.sb&&S.sb.on,sb=sbOn?S.sb.code:'';if(sbOn&&(!sb||!e.codes[sb])){sm('Chưa chọn mã đề để quét. Hãy chọn một mã đề ở trên (hoặc chuyển về "Tất cả").',1);return}
- const rmv=room===undefined?(sbOn?'':curRoom()):rmFmt(room);if(room===undefined&&!sbOn&&rmOn()&&!rmv){sm('Chưa nhập số phòng. Hãy nhập số phòng ở trên rồi quét (hoặc chuyển về "Tất cả").',1);return}
+ const rmv=room===undefined?(sbOn?'':curRoom()):rmFmt(room);if(room===undefined&&!sbOn&&rmOn()&&!rmv){sm('Chưa có phòng để quét. Hãy nhập số phòng trong danh sách lớp (hoặc chuyển về "Tất cả").',1);return}
  const bmMsg=()=>(rmv?` Đã gán "${rmv}" cho phiếu vừa quét (${rmv} hiện có ${rmCnt(e,rmv)} bài).`:'')+(sb?` Đã gán mã đề ${sb} cho phiếu vừa quét (mã đề ${sb} hiện có ${bmCnt(e,sb)} bài).`+(diff.length?` ⚠ ${diff.length} phiếu đầy đủ có mã đề tô trên phiếu khác ${sb}: ${diff.join(', ')}. Hãy kiểm tra xem có để nhầm phiếu vào chồng này không.`:''):'');$('#last').hidden=true;$('#lg').innerHTML='';
  for(let i=0;i<fs.length;i++){sm(`Đang xử lý ${i+1}/${fs.length}...`);await new Promise(r=>setTimeout(r,30));
   try{const o=await scanFile(fs[i],i);if(!o){bad.push(fs[i].name+' ('+LASTSZ+')');continue}if(o.full)nf++;if(o.hint)hints.add(o.hint);if(o.auto)autos.add(o.auto);

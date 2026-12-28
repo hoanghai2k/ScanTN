@@ -92,9 +92,9 @@ function camSbRender(){const e=ex(),sel=$('#camsb');if(!sel||!e)return;const ks=
  if(S.sb&&S.sb.on&&!ks.includes(S.sb.code)){S.sb.code=ks[0]||'';if(!ks.length)S.sb.on=false}
  const m=camMode(e);
  document.querySelectorAll('#camseg button').forEach(b=>{b.classList.toggle('on',b.dataset.m==m);b.hidden=false});
- sel.hidden=m!='code';
- sel.innerHTML=ks.map(k=>`<option value="${esc(k)}">Mã đề ${esc(k)} · ${bmCnt(e,k)} bài</option>`).join('');
- sel.value=(S.sb&&ks.includes(S.sb.code))?S.sb.code:(ks[0]||'');
+ sel.hidden=m=='all';sel.title=m=='room'?'Chọn phòng':'Chọn mã đề';
+ sel.innerHTML=m=='room'?rmList(e).map(k=>`<option value="${esc(k)}">${esc(k)} · ${rmCnt(e,k)} bài</option>`).join(''):ks.map(k=>`<option value="${esc(k)}">Mã đề ${esc(k)} · ${bmCnt(e,k)} bài</option>`).join('');
+ sel.value=m=='room'?curRoom():(S.sb&&ks.includes(S.sb.code))?S.sb.code:(ks[0]||'');
  const rm=$('#camrm');rm.hidden=m!='room';
  if(m=='room'){const inp=$('#camrin'),nm=curRoom();if(document.activeElement!==inp&&inp.value!==(S.rm.name||''))inp.value=S.rm.name||'';
   const nx=nm.replace(/(\d+)(?!.*\d)/,n=>String(+n+1));inp.placeholder=nm&&nx!==nm?'Phòng tiếp theo, VD: '+nx:'VD: Phòng 1'}}
@@ -102,8 +102,8 @@ document.querySelectorAll('#camseg button').forEach(b=>b.onclick=()=>{const v=b.
  S.sb=Object.assign({on:false,code:''},S.sb,{on:v=='code'});RM().on=v=='room';
  if(v=='code'){const ks=bmCodes(ex());if(!ks.includes(S.sb.code))S.sb.code=ks[0]||'';if(!ks.length){S.sb.on=false;toast('Bài này chưa có mã đề nào. Hãy thêm đáp án ở mục Đáp án trước.')}}
  save();camSbRender();try{bmRender()}catch(x){}
- if(v=='room'&&!curRoom())setTimeout(()=>$('#camrin').focus(),60)});
-$('#camsb').onchange=ev=>{S.sb=Object.assign({on:true,code:''},S.sb,{on:true,code:ev.target.value});RM().on=false;save();camSbRender();try{bmRender()}catch(x){}};
+ if(v=='room'&&!curRoom())toast('Danh sách lớp chưa có số phòng.')});
+$('#camsb').onchange=ev=>{if(rmOn()&&!(S.sb&&S.sb.on)){RM().name=ev.target.value;save();camSbRender();try{bmRender()}catch(x){}return}S.sb=Object.assign({on:true,code:''},S.sb,{on:true,code:ev.target.value});RM().on=false;save();camSbRender();try{bmRender()}catch(x){}};
 $('#camrin').oninput=ev=>{RM().name=ev.target.value;try{bmRender()}catch(x){}};
 $('#camrin').onchange=()=>{RM().name=String(RM().name||'').trim();save();camSbRender();try{bmRender()}catch(x){}};
 $('#camrin').onkeydown=ev=>{if(ev.key=='Enter'){ev.preventDefault();$('#camrin').blur()}};
@@ -119,7 +119,7 @@ function autoBegin(){if(AUTO)return;const e=ex();if(!e)return;const on=!!(S.sb&&
  const st=()=>{camSbRender();const on=camMode(ex())=='code';camMsg(`⚡ ${mode} · ${on?'Mã đề '+S.sb.code:(curRoom()?'Phòng '+curRoom():'Tất cả')} · ${sec?`đã chụp và lưu ${a.n} phiếu (sẽ chấm khi mở Xem lại)`:'tự chụp khi đủ 4 góc, chấm ngay 1 phiếu'}`+(a.last?'\n'+a.last:''))};st();
  const lv=$('#camlv');if(lv)lv.hidden=false;
  const tick=async()=>{const v=$('#camv');if(a.busy||a.hold||AUTO!==a||a.end||!v.videoWidth)return;
-  {const e2=ex();if(e2&&camMode(e2)=='room'&&!curRoom()){camMsg('🏫 Chưa nhập số phòng. Hãy nhập số phòng ở thanh phía trên màn hình camera.',1);a.stable=0;return}}
+  {const e2=ex();if(e2&&camMode(e2)=='room'&&!curRoom()){camMsg('🏫 Danh sách lớp chưa có số phòng. Hãy nhập số phòng cho lớp hoặc chọn “Tất cả”.',1);a.stable=0;return}}
   const k=frameOK(v);window.LASTOK=k.ok;
   let sh=0,msg=k.ok?'✅ Đủ 4 góc, đúng tư thế':'⚠ '+k.why,col=k.ok?'#6f6':'#fa0';
   if(k.ok){sh=sharp(v);SHREF=Math.max(SHREF*.97,sh);if(SHREF>0&&sh<SHREF*.6){msg='📷 Ảnh còn mờ: giữ yên máy hoặc chạm vào màn hình để lấy nét';col='#fa0'}}

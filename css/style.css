@@ -175,7 +175,8 @@ body.ro #ed,body.ro #cv,body.ro #kb .qr{pointer-events:none}
 .cfbank span:first-child{color:#8a90a6}
 .cfbank b{color:#fff;text-align:right;word-break:break-all}
 .cfcp{background:#161b2b;border:1px solid #33405e;color:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;margin-left:6px}
-.sgh{color:var(--ac);font:700 15px system-ui,sans-serif;padding:18px 20px 6px}#bmnx,#rmx{display:none!important}
+.sgh{color:var(--ac);font:700 15px system-ui,sans-serif;padding:18px 20px 6px}#bmnx,#rmnx,#rmin,#rmx>p,#camrm{display:none!important}
+.hr .rd{flex-wrap:wrap;justify-content:flex-end}
 .cfbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:318px;max-width:100%;margin:12px auto 0;padding:14px;border-radius:14px;background:linear-gradient(135deg,#6b4226,#a8703f);border:0;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 14px rgba(107,66,38,.3)}
 .cfbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cfbtn:active{transform:scale(.98)}
