@@ -1,0 +1,49 @@
+/* ===== Giao diện máy tính (html.uipc) — nút ở trang chủ để đổi điện thoại/máy tính ===== */
+#hadd,#dkh{display:none}
+body.vmain header{position:sticky}
+body.vmain #dkh{display:flex;gap:10px;align-items:center;position:absolute;right:8px;top:8px}
+#uimode{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.95);color:#1e6fd0;cursor:pointer}
+header #uimode{color:#1e6fd0}
+html:not(.uipc) body.vmain header{padding-left:52px;padding-right:52px}
+html.uipc main,html.uipc main.wp,html.uipc main.wide{max-width:none;padding-left:24px;padding-right:24px}
+html.uipc #fab{visibility:hidden;pointer-events:none}
+html.uipc #hadd.on{display:grid;place-items:center;width:42px;height:42px;margin-left:auto;padding:0;font-size:30px;line-height:1}
+html.uipc #hadd.on~#ha{margin-left:0}
+html.uipc body.vmain header{position:sticky;min-height:96px}
+html.uipc body.vmain #dkh{display:flex;gap:10px;align-items:center;position:absolute;right:20px;top:14px}
+html.uipc #dkh .gearbtn{background:rgba(255,255,255,.95)}
+html.uipc #dkh .cfbtn{width:auto;margin:0;height:42px;padding:0 16px;border-radius:14px;white-space:nowrap}
+html.uipc body.vmain .verfoot{display:none}
+html.uipc #mmg{display:flex;justify-content:center;align-items:flex-end;gap:18px;height:calc(100vh - 230px);min-height:300px;padding:0}
+html.uipc #mmg .mmb{flex:none;width:var(--w,150px);align-self:center;transition:width .1s ease-out,transform .1s ease-out}
+html.uipc #exl,html.uipc #cll,html.uipc #ct,html.uipc #ls,html.uipc #pkl,html.uipc .sset{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(340px,calc(25% - 14px)),1fr));gap:14px;align-content:start}
+html.uipc #exl>.cd,html.uipc #cll>.cd,html.uipc #ct>.cd,html.uipc #ls>.cd,html.uipc #pkl>.cd{margin:0}
+html.uipc #exl>p,html.uipc #cll>p,html.uipc #ct>p,html.uipc #ls>p,html.uipc #pkl>p,html.uipc #exl>.mu,html.uipc #cll>.mu,html.uipc #ct>.mu,html.uipc #ls>.mu,html.uipc .sset>.sgh{grid-column:1/-1}
+html.uipc .sset{gap:0 14px}
+html.uipc #mn{display:flex;justify-content:center;align-items:center;gap:18px;height:calc(100vh - 230px);min-height:300px}
+html.uipc #mn>.cd{flex:none;width:var(--w,150px);aspect-ratio:1;margin:0;flex-direction:column;justify-content:center;text-align:center;padding:10px;border-radius:20px;transition:width .1s ease-out}
+html.uipc #mn>.cd>b{flex:none}
+html.uipc #kb{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(280px,calc(25% - 14px)),1fr));gap:14px;align-content:start}
+html.uipc #kb>.kc{margin:0}
+html.uipc #kb>p{grid-column:1/-1}
+html.uipc #kce{columns:3 340px;column-gap:28px}
+html.uipc #kce>*{break-inside:avoid}
+html.uipc #st.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;background:none;border:0;padding:0}
+html.uipc #st.cols>*{grid-column:1/-1}
+html.uipc #st.cols>.stbox{grid-column:auto;min-width:0;overflow-x:auto;background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px}
+@media (min-width:1300px){
+html.uipc #st.cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+html.uipc body.vmain header{min-height:128px;padding-top:14px;padding-bottom:14px}
+html.uipc body.vmain #ti{font-size:clamp(28px,2.6vw,40px);line-height:1.2}
+html.uipc body.vmain #ti .slg{font-size:clamp(16px,1.3vw,20px);line-height:1.45}
+html.uipc body.vmain #dkh{top:50%;transform:translateY(-50%)}
+@media (max-width:1200px){
+html.uipc body.vmain header{padding-left:250px;padding-right:250px}
+html.uipc body.vmain #ti{font-size:26px}
+}
+@media (max-width:1500px){
+html.uipc body.vmain header{padding-left:310px;padding-right:310px}
+html.uipc body.vmain #ti{font-size:clamp(22px,2.3vw,34px)}
+html.uipc body.vmain #ti .slg{font-size:16px}
+}
