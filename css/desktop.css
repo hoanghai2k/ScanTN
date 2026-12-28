@@ -72,3 +72,10 @@ html.uipc .mmg2:not([hidden]){display:flex;justify-content:center;align-items:ce
 html.uipc .mmg2 .mmb{flex:none;width:var(--w,160px);height:var(--w,160px);max-width:none;min-height:0;margin:0;border-radius:22px;font-size:calc(var(--w,160px)*.085);transition:transform .12s ease-out}
 html.uipc .mmg2 .mmb svg{width:calc(var(--w,160px)*.3);height:calc(var(--w,160px)*.3)}
 html.uipc #vPhoto .mmg2:not([hidden]){min-height:calc(100vh - 380px)}
+/* 3 nút: máy tính nằm dưới thanh tiêu đề bên phải; điện thoại nằm dưới 6 nút chức năng */
+html.uipc body.vmain header{padding-left:16px;padding-right:16px}
+html.uipc body.vmain #dkh{top:100%;right:20px;transform:none;margin-top:14px}
+html.uipc #mmg{height:calc(100vh - 250px);padding-top:40px;box-sizing:border-box}
+html:not(.uipc) body.vmain header{padding-left:12px;padding-right:12px}
+.verfoot #uimode{flex:none;width:42px;height:42px;border:1.5px solid var(--ln);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+html:not(.uipc) #vMain{padding-bottom:72px}
