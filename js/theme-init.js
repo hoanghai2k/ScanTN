@@ -1,3 +1,8 @@
+/* đặt chế độ máy tính/điện thoại ngay trong <head> để không nháy khi mở app */
+(()=>{let v=null;try{v=localStorage.getItem('scantn_ui')}catch(e){}
+if(v?v!=='pc':innerWidth<900)return;
+const c=document.documentElement.classList;c.add('uipc','uiwait');
+setTimeout(()=>c.remove('uiwait'),4000)})();
 /* áp màu đã lưu ngay trước khi vẽ giao diện */
 (()=>{let S={};try{S=JSON.parse(localStorage.getItem('tncham2'))||{}}catch(e){}
 const de=document.documentElement,st=de.style,ac=typeof S.cAc==='string'?S.cAc:'#1558b0',bg=typeof S.cBg==='string'?S.cBg:'#e8f1fb';

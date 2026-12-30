@@ -79,3 +79,6 @@ html.uipc #mmg{height:calc(100vh - 250px);padding-top:40px;box-sizing:border-box
 html:not(.uipc) body.vmain header{padding-left:12px;padding-right:12px}
 .verfoot #uimode{flex:none;width:42px;height:42px;border:1.5px solid var(--ln);box-shadow:0 4px 12px rgba(0,0,0,.12)}
 html:not(.uipc) #vMain{padding-bottom:72px}
+
+/* ẩn tạm (chỉ chế độ máy tính) tới khi bố cục dựng xong */
+html.uiwait body{visibility:hidden}

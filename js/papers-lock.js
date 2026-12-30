@@ -71,6 +71,9 @@ const SEEDP=(async()=>{try{
   SEEDM.papers.forEach(p=>{if(!S.papers.some(x=>x.id==p.id)){S.papers.push(JSON.parse(JSON.stringify(p)));ids.push(p.id)}});
   localStorage.setItem('tncham_seed_pp_v1','1')}
  if(!localStorage.getItem('tncham_seed_add_v3')){SEEDM.papers.forEach(p=>{if(!S.papers.some(x=>x.id==p.id)){S.papers.push(JSON.parse(JSON.stringify(p)));ids.push(p.id)}});localStorage.setItem('tncham_seed_add_v3','1')}
+ if(!localStorage.getItem('tncham_seed_add_v5')){const NEW=["my9nuixenbp","my9nx45zgb5","my9nzp5jl6a","my9ovkm83lp"]; /* thêm phiếu mẫu mới cho máy đã cài bản cũ */
+  SEEDM.papers.forEach(p=>{if(NEW.includes(p.id)&&!S.papers.some(x=>x.id==p.id)){S.papers.push(JSON.parse(JSON.stringify(p)));ids.push(p.id)}});
+  localStorage.setItem('tncham_seed_add_v5','1')}
  if(!localStorage.getItem('tncham_seed_clean_v4')){const used=new Set();S.exams.forEach(e=>{if(e.type)used.add(e.type);(e.res||[]).forEach(r=>{if(r.pid)used.add(r.pid)})});
   for(const id of ["mwm4va7kn2o", "mwm4xr3z89i", "mwm4zefxamj", "mwm5025496o", "mwm50rotop5", "mwtb8fxuxho", "mwtcbsdn5w4", "mwteefxebhk"]){if(used.has(id))continue;const i=S.papers.findIndex(x=>x.id==id);if(i<0)continue;S.papers.splice(i,1);
    for(const k of['pp_'+id,'pz_'+id,'pf_'+id+'_wi','pf_'+id+'_wp','pf_'+id+'_fi','pf_'+id+'_fp']){try{await idbDel(k)}catch(x){}}}

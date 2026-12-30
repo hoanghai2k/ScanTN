@@ -56,4 +56,5 @@
  mode.onclick=()=>{pc=!pc;saved=pc?'pc':'mobile';try{localStorage.setItem(KEY,saved)}catch(x){}apply()};
  addEventListener('resize',()=>{if(!saved&&pc!=(innerWidth>=900)){pc=!pc;apply()}else all()});
  apply();
+ document.documentElement.classList.remove('uiwait');
 })();
