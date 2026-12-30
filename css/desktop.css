@@ -6,9 +6,9 @@ body.vmain #dkh{display:flex;gap:10px;align-items:center;position:absolute;right
 header #uimode{color:var(--ac)}
 html:not(.uipc) body.vmain header{padding-left:52px;padding-right:52px}
 html.uipc main,html.uipc main.wp,html.uipc main.wide{max-width:none;padding-left:24px;padding-right:24px}
-html.uipc #fab{visibility:hidden;pointer-events:none}
-html.uipc #hadd.on{display:grid;place-items:center;width:42px;height:42px;margin-left:auto;padding:0;font-size:30px;line-height:1}
-html.uipc #hadd.on~#ha{margin-left:0}
+#fab{visibility:hidden;pointer-events:none}
+#hadd.on{display:grid;place-items:center;width:42px;height:42px;margin-left:auto;padding:0;font-size:30px;line-height:1}
+#hadd.on~#ha{margin-left:0}
 html.uipc body.vmain header{position:sticky;min-height:96px}
 html.uipc body.vmain #dkh{display:flex;gap:10px;align-items:center;position:absolute;right:20px;top:14px}
 html.uipc #dkh .gearbtn{background:rgba(255,255,255,.95)}
@@ -82,3 +82,6 @@ html:not(.uipc) #vMain{padding-bottom:72px}
 
 /* ẩn tạm (chỉ chế độ máy tính) tới khi bố cục dựng xong */
 html.uiwait body{visibility:hidden}
+
+#hadd.on{border:0;background:none;color:#fff;cursor:pointer;flex:none}
+#gsave,#grst,#glock{display:none!important}

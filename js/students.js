@@ -50,10 +50,10 @@ function sgOpenAll(inp,kind){const e=S.cur&&ex(),c=e&&e.cls&&cls(e.cls),b=$('#sg
  btn.addEventListener('mousedown',ev=>ev.preventDefault());
  btn.addEventListener('click',()=>{el.focus();sgOpenAll(el,id=='dname'?'n':'s')});
  w.appendChild(btn)});
-R.vClass=()=>{const c=cls(CC);document.querySelectorAll('#tabs .tb').forEach(t=>t.classList.toggle('on',t.dataset.t==CT));setFab(()=>{if(CT=='s')stuForm(cls(CC),null);else{EDIT=null;NC=CC;go('vNew')}},CT=='s'?'Thêm học sinh':'Tạo bài mới cho lớp này');
+R.vClass=()=>{const c=cls(CC);document.querySelectorAll('#tabs .tb').forEach(t=>t.classList.toggle('on',t.dataset.t==CT));setFab(CT=='s'?null:()=>{EDIT=null;NC=CC;go('vNew')},'Tạo bài mới cho lớp này');
  if(CT=='e'){const A=S.exams.filter(e=>e.cls==c.id),L=clsExSorted(A);
   $('#ct').innerHTML=(L.length?L.map(e=>`<div class="pc" data-id="${e.id}"><div><div class="pn">${exLab(e)}</div><div class="ps">Ngày ${edate(e)}</div></div><div><div class="pl">Bài đã chấm</div><div class="pv">${e.res.length}</div></div></div>`).join(''):A.length?'<p class="mu">Không tìm thấy bài kiểm tra phù hợp.</p>':'<p class="mu">Lớp này chưa có bài kiểm tra. Khi tạo bài mới, chọn lớp này ở ô Lớp.</p>')}
- else{sortStu(c);$('#ct').innerHTML=(c.students.length?c.students.map(s=>`<div class="pc" data-sid="${s.id}"><div><div class="pn">${esc(s.name)}</div><div class="ps">${esc(c.name)}${s.room&&rmFmt(s.room)?' · '+esc(rmFmt(s.room)):''}</div></div><div><div class="pl">Số báo danh</div><div class="pv">${esc(s.sbd)||'—'}</div></div></div>`).join(''):'<p class="mu">Chưa có học sinh. Bấm dấu + trên thanh menu để nhập file Excel (cột: STT, Name, Số báo danh), hoặc bấm nút + góc dưới để thêm thủ công.</p>')}};
+ else{sortStu(c);$('#ct').innerHTML=(c.students.length?c.students.map(s=>`<div class="pc" data-sid="${s.id}"><div><div class="pn">${esc(s.name)}</div><div class="ps">${esc(c.name)}${s.room&&rmFmt(s.room)?' · '+esc(rmFmt(s.room)):''}</div></div><div><div class="pl">Số báo danh</div><div class="pv">${esc(s.sbd)||'—'}</div></div></div>`).join(''):'<p class="mu">Chưa có học sinh. Bấm dấu + trên thanh menu để nhập file Excel, nhập ảnh QrCode hoặc thêm thủ công.</p>')}};
 $('#tabs').onclick=ev=>{const t=ev.target.closest('.tb');if(!t)return;CT=t.dataset.t;R.vClass();hdrSync('vClass')};
 function stuForm(c,s){modal(s?'Sửa học sinh':'Thêm học sinh',[{l:'Họ và tên',v:s?s.name:''},{l:'Số báo danh',v:s?s.sbd:'',m:'numeric'},{l:'Phòng thi (không bắt buộc)',v:s&&s.room?s.room:''}],([n,b,rm])=>{
  if(!n){alert('Nhập họ và tên.');return false}
@@ -73,7 +73,9 @@ async function impStudents(f,all){const cur=all?null:cls(CC);
   const h=rows[0].map(x=>String(x).trim().toLowerCase()),fi=re=>h.findIndex(x=>re.test(x));let ni=fi(/name|họ|tên/),si=fi(/phách|sbd|báo danh|candidate|anonymous/),ri=fi(/phòng|phong|room/),ci=fi(/^lớp$|^lop$|^class$|^lớp\b/);
   const hasH=ni>=0||si>=0||ri>=0||ci>=0;if(ni<0)ni=1;if(si<0)si=2;if(ri<0&&!hasH)ri=3;if(ci<0&&!hasH)ci=4;
   const cell=(r,i)=>i>=0&&r[i]!=null?String(r[i]).trim():'',data=rows.slice(hasH?1:0),hasC=ci>=0&&data.some(r=>cell(r,ci));
-  if(all&&!hasC)return alert('File chưa có dữ liệu cột E (Lớp). Hãy dùng file mẫu (Mẫu file Excel → Danh sách học sinh Excel) và điền tên lớp ở cột E.');
+  if(all){const named=data.filter(r=>cell(r,ni)),miss=named.filter(r=>!hasC||!clsKey(cell(r,ci))).length;
+   if(miss&&miss==named.length)return alert(`Cả ${miss} học sinh trong file đều chưa có Lớp nên chưa nhập được.\nHãy bổ sung tên lớp (cột Lớp) rồi nhập lại.`);
+   if(miss&&!confirm(`Có ${miss}/${named.length} học sinh chưa có Lớp.\n\nOK: nhập tiếp ${named.length-miss} học sinh có lớp, bỏ qua ${miss} học sinh còn lại.\nHuỷ (Cancel): dừng lại để bổ sung lớp trong file Excel.`))return}
   const newC=[],touched=new Set();let add=0,upd=0,updR=0,skip=0;
   data.forEach(r=>{const n=cell(r,ni),b=cell(r,si),rm=cell(r,ri),lc=hasC?cell(r,ci):'';if(!n)return;
    let c=cur;

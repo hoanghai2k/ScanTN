@@ -189,13 +189,13 @@ const fcl2=document.createElement('input');fcl2.type='file';fcl2.accept='.xlsx,.
 fcl2.onchange=()=>{const f=fcl2.files[0];fcl2.value='';if(f)impStudents(f)};
 const fcl3=document.createElement('input');fcl3.type='file';fcl3.accept='.xlsx,.xls,.csv';fcl3.hidden=true;document.body.appendChild(fcl3);
 fcl3.onchange=()=>{const f=fcl3.files[0];fcl3.value='';if(f)impStudents(f,true)};
-$('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&view=='vClasses'&&b.id=='cqx')fcl3.click()});
+$('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&view=='vClasses'&&b.id=='cqx')showPM([{ic:MIC.edit,t:'Tạo lớp mới',fn:addClass},{ic:MIC.xls,t:'Nhập file Excel',fn:()=>fcl3.click()}])});
 async function shareStuXls(c){if(!c.students.length)return alert('Chưa có học sinh nào để chia sẻ.');sortStu(c);
  const HR=c.students.some(s=>rmFmt(s.room)),A=[['STT','Name','Số báo danh',...(HR?['Phòng thi']:[])],...c.students.map((s,i)=>[i+1,s.name,s.sbd||'',...(HR?[roomNum(s.room)]:[])])];
  await sendBlob((c.name||'danh-sach')+'.xlsx',xlsxBlob(A,'Danh sách học sinh',-1))}
 $('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||view!='vClass'||CT!='s')return;const c=cls(CC);if(!c)return;
  if(b.id=='sq'){QR.cb=STUQR(c);return QR.scan()}
- if(b.id=='sp')return showPM([{ic:MIC.xls,t:'Nhập file Excel',fn:()=>fcl2.click()},{ic:MIC.img,t:'Nhập ảnh QrCode',fn:()=>{QR.cb=STUQR(c);QR.pick()}}]);
+ if(b.id=='sp')return showPM([{ic:MIC.xls,t:'Nhập file Excel',fn:()=>fcl2.click()},{ic:MIC.img,t:'Nhập ảnh QrCode',fn:()=>{QR.cb=STUQR(c);QR.pick()}},{ic:MIC.kb,t:'Thêm thủ công',fn:()=>stuForm(c,null)}]);
  if(b.id=='ssh')return showPM([{ic:MIC.xls,t:'Chia sẻ Excel',fn:()=>shareStuXls(c)},{ic:MIC.qr,t:'Chia sẻ QrCode',fn:()=>shareStuQr(c).catch(x=>alert('Không chia sẻ được: '+(x&&x.message||x)))}]);
  if(b.id=='sdt'){if(!c.students.length)return alert('Danh sách học sinh đang trống.');
   if(confirm('Xoá TOÀN BỘ '+c.students.length+' học sinh của lớp "'+c.name+'"?\nThao tác này không thể hoàn tác.')){c.students=[];save();R.vClass()}}});

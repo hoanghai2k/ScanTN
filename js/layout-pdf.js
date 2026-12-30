@@ -142,7 +142,7 @@ async function viewPaper(q){let u=null;try{const t=await idbGet('pf_'+q.id+'_wi'
  v.querySelector('img').src=u;v.onclick=()=>v.remove();document.body.appendChild(v)}
 function paperMenu(q){const m=$('#md'),cl=()=>{m.hidden=true;m.innerHTML=''},bs='margin:0;padding:10px 2px;font-size:14px',wh=bs+';background:#fff;color:#222;border:1px solid var(--ln)';
  m.innerHTML=`<div class="mb" style="width:min(420px,100%);text-align:center"><b style="display:block;margin-bottom:10px;overflow-wrap:anywhere">${esc(q.name)}</b><div style="background:#fff;border-radius:8px;padding:4px"><img id="pmi" alt="" style="max-width:100%;max-height:42vh;object-fit:contain;display:block;margin:0 auto"></div>
- <div style="display:grid;grid-template-columns:repeat(${isLockP(q)?3:5},1fr);gap:8px;margin-top:14px"><button class="btn" id="pm_e" style="${wh}">Sửa</button><button class="btn r" id="pm_d" style="${bs}">Xoá</button><button class="btn" id="pm_v" style="${wh}">Xem</button><button class="btn ok" id="pm_x" style="${bs}">Tải về</button><button class="btn" id="pm_l" style="${wh}" title="${isLockP(q)?'Mở khoá phiếu':'Khoá phiếu'}">${isLockP(q)?'🔒':'🔓'}</button></div></div>`;m.hidden=false;
+ <div style="display:grid;grid-template-columns:repeat(${isLockP(q)?2:4},1fr);gap:8px;margin-top:14px"><button class="btn" id="pm_e" style="${wh}">Sửa</button><button class="btn r" id="pm_d" style="${bs}">Xoá</button><button class="btn" id="pm_v" style="${wh}">Xem</button><button class="btn ok" id="pm_x" style="${bs}">Tải về</button><button class="btn" id="pm_l" style="display:none" title="${isLockP(q)?'Mở khoá phiếu':'Khoá phiếu'}">${isLockP(q)?'🔒':'🔓'}</button></div></div>`;m.hidden=false;
  idbGet('pp_'+q.id).then(u=>{const im=$('#pmi');if(im){if(u)im.src=u;else im.style.display='none'}});
  m.onclick=ev=>{if(ev.target==m)cl()};
  $('#pm_e').onclick=()=>{cl();paperForm(q)};
@@ -236,7 +236,7 @@ function paperForm(q){if(LICTRIAL())return alert(LKM());if(isLockP(q))return ale
    save();cl();R.vPapers();alert((q?'Đã lưu phiếu.\n':'Đã thêm phiếu.\n')+note)}
   catch(x){stop();alert('Không đọc được file. Nếu là PDF, lần đầu cần thư mục libs/ (pdf.min.js, pdf.worker.min.js) hoặc có mạng.\n('+(x&&x.message||x)+')')}}}
 function addPaper(){if(LICTRIAL())return alert(LKM());paperForm(null)}
-const FABS={vHome:[()=>{EDIT=null;NC=null;go('vNew')},'Tạo bài mới'],vClasses:[addClass,'Tạo lớp'],vPapers:[addPaper,'Thêm phiếu mới']};
+const FABS={vHome:[()=>{EDIT=null;NC=null;go('vNew')},'Tạo bài mới'],vPapers:[addPaper,'Thêm phiếu mới']};
 
 /* xuất file */
 const XL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',PD='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
