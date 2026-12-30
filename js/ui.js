@@ -38,14 +38,14 @@ function lpBind(box,sel,onTap,onLong){let tm=null,fired=false,sx=0,sy=0;
 /* thanh tiêu đề: nút theo từng màn hình */
 
 {const _go=go;go=function(v){
-  if(view=='vKeyEd'&&v!='vKeyEd'&&KE&&KE.dirty&&!confirm('Thay đổi chưa lưu sẽ bị mất. Thoát không lưu?'))return;
+  if(view=='vKeyEd'&&v!='vKeyEd'&&KE&&KE.dirty){appConfirm('Thay đổi chưa lưu sẽ bị mất. Thoát không lưu?').then(ok=>{if(ok){KE.dirty=0;go(v)}});return}
   closePM();if((v=='vClasses'&&view!='vClass')||(v!='vClasses'&&v!='vClass')){$('#clq').value='';$('#clb').hidden=true}if(v=='vList'&&view!='vDet'){LF='';RF=''}if((v=='vList'&&view!='vDet')||(v!='vList'&&v!='vDet')){$('#lsq').value='';$('#lsb').hidden=true}if(v!='vList'&&v!='vDet')QF=null;if(v!='vNew'&&v!='vPick')COPY=null;if(v!='vKeyEd')KE=null;
   _go(v);hdrSync(v)}}
-$('#ha').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
+$('#ha').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.id=='hs'){const bx=$('#hsb');bx.hidden=!bx.hidden;if(bx.hidden){XHQ='';$('#hsq').value='';R.vHome()}else $('#hsq').focus()}
  else if(b.id=='ho')showPM([['da','Ngày tăng dần'],['dd','Ngày giảm dần'],['na','Tên A → Z'],['nd','Tên Z → A']].map(o=>({t:o[1],on:XHS==o[0],fn:()=>{XHS=o[0];R.vHome()}})));
  else if(b.id=='hd'){if(!S.exams.length)return alert('Chưa có bài kiểm tra nào để xoá.');
-  if(confirm('Xoá TOÀN BỘ '+S.exams.length+' bài kiểm tra và kết quả chấm?\nThao tác này không thể hoàn tác.')){S.exams.forEach(e=>e.res.forEach(r=>idbDel(r.id)));S.exams=[];S.cur=null;XHQ='';$('#hsq').value='';save();R.vHome()}}
+  if(await appConfirm('Xoá TOÀN BỘ '+S.exams.length+' bài kiểm tra và kết quả chấm?\nThao tác này không thể hoàn tác.')){S.exams.forEach(e=>e.res.forEach(r=>idbDel(r.id)));S.exams=[];S.cur=null;XHQ='';$('#hsq').value='';save();R.vHome()}}
  else if(b.id=='hq')$('#qscan').click();
  else if(b.id=='hp'){if(LOCK())return;showPM([{ic:MIC.img,t:'Nhập ảnh QrCode',fn:()=>$('#qimg').click()},{ic:MIC.xls,t:'Nhập từ Excel (*.xlsx)',fn:()=>$('#fx').click()},{ic:MIC.kb,t:'Nhập thủ công',fn:()=>openKE(null)}])}
  else if(b.id=='hdk'){if(LOCK())return;$('#dka').click()}
@@ -66,13 +66,13 @@ $('#vHome').insertAdjacentHTML('afterbegin','<div id="hsb" hidden style="margin-
 $('#hsq').oninput=()=>{XHQ=$('#hsq').value;R.vHome()};
 function exEdit(id){const x=S.exams.find(e=>e.id==id);if(!x)return;S.cur=id;if(isRO(x))return roMsg();EDIT=id;COPY=null;NC=null;go('vNew')}
 function exCopy(id){const x=S.exams.find(e=>e.id==id);if(!x)return;S.cur=id;EDIT=null;COPY=x;NC=null;go('vNew')}
-function exDel(id){const x=S.exams.find(e=>e.id==id);if(!x)return;if(confirm('Xoá bài thi "'+x.name+'" và toàn bộ kết quả?')){x.res.forEach(r=>idbDel(r.id));S.exams=S.exams.filter(y=>y!=x);save();R.vHome()}}
+async function exDel(id){const x=S.exams.find(e=>e.id==id);if(!x)return;if(await appConfirm('Xoá bài thi "'+x.name+'" và toàn bộ kết quả?')){x.res.forEach(r=>idbDel(r.id));S.exams=S.exams.filter(y=>y!=x);save();R.vHome()}}
 lpBind($('#exl'),'.it',it=>{S.cur=it.dataset.id;MB='vHome';go('vMenu')},(it,x,y)=>{const id=it.dataset.id;
  showPM([{ic:MIC.edit,t:'Chỉnh sửa',fn:()=>exEdit(id)},{ic:MIC.copy,t:'Sao chép',fn:()=>exCopy(id)},{ic:MIC.del,t:'Xóa',fn:()=>exDel(id)}],{x,y})});
 
 /* Đáp án: danh sách mã đề + màn hình sửa mã đề */
 lpBind($('#kb'),'.kc',it=>openKE(it.dataset.k),(it,x,y)=>{const k=it.dataset.k;
- showPM([{ic:MIC.edit,t:'Chỉnh sửa',fn:()=>openKE(k)},{ic:MIC.del,t:'Xóa',fn:()=>{if(LOCK())return;const e=ex();if(k==='__goc'||gocLocked(e,k))return alert('Mã đề này lấy theo Đề gốc (bài có mapping), không xóa được ở đây.');if(confirm('Xoá mã đề '+k+'?')){delete e.codes[k];save();R.vKey()}}}],{x,y})});
+ showPM([{ic:MIC.edit,t:'Chỉnh sửa',fn:()=>openKE(k)},{ic:MIC.del,t:'Xóa',fn:async()=>{if(LOCK())return;const e=ex();if(k==='__goc'||gocLocked(e,k))return alert('Mã đề này lấy theo Đề gốc (bài có mapping), không xóa được ở đây.');if(await appConfirm('Xoá mã đề '+k+'?')){delete e.codes[k];save();R.vKey()}}}],{x,y})});
 function keCols(e,orig){const p=S.papers.find(x=>x.id==e.type),md=p?(+p.md||4):4;const o=orig==null?'':String(orig);return o&&o.length!=md&&o.length<=8?o.length:md}
 function openKE(orig){const e=ex();if(!e)return;const ok=orig!=null&&e.codes[orig];if(orig!=null&&!ok)return;if(orig==null&&LOCK())return;
  const k=fixK(JSON.parse(JSON.stringify(ok?e.codes[orig]:{}))),cols=keCols(e,orig),code=[];
@@ -126,8 +126,8 @@ function pickStudent(e,r){const c=e.cls&&cls(e.cls);if(!c)return;const st=[...c.
   save();cl();R.vList();if(dupSbd(e,r))alert(`Số báo danh ${r.sbd} đã tồn tại. Đề nghị kiểm tra lại!`)}}
 lpBind($('#ls'),'.vrc',it=>{if(QF){qfView(it.dataset.id);return}DET=it.dataset.id;go('vDet')},(it,x,y)=>{const e=ex(),r=e.res.find(q=>q.id==it.dataset.id);if(!r)return;const hc=!!(e.cls&&cls(e.cls));
  showPM([{ic:MIC.edit,t:'Đổi học sinh',dis:!hc,fn:()=>{if(LOCK())return;pickStudent(e,r)}},
-  {ic:MIC.del,t:'Xoá',fn:()=>{if(LOCK())return;if(confirm('Xoá phiếu này?')){idbDel(r.id);e.res=e.res.filter(q=>q!==r);save();R.vList()}}}],{x,y})});
-$('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||view!='vList')return;const e=ex();
+  {ic:MIC.del,t:'Xoá',fn:async()=>{if(LOCK())return;if(await appConfirm('Xoá phiếu này?')){idbDel(r.id);e.res=e.res.filter(q=>q!==r);save();R.vList()}}}],{x,y})});
+$('#ha').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||view!='vList')return;const e=ex();
  if(b.id=='lfk'){const ks=Object.keys(e.codes);if(e.res.some(r=>!(r.made&&e.codes[r.made])))ks.push('__none');
   showPM([{t:'Mã đề (tất cả)',on:LF==='',fn:()=>{LF='';R.vList()}},...ks.map(k=>({t:k=='__none'?'(chưa có)':k,on:LF===k,fn:()=>{LF=k;R.vList()}}))])}
  else if(b.id=='lfr'){const ns=rmNames(e);if(e.res.some(r=>!String(r.room||'').trim()))ns.push('__none');
@@ -135,11 +135,11 @@ $('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(b.id=='lso')showPM([['sbd',1,'Sắp xếp Số báo danh'],['w',1,'Sắp xếp bài cảnh báo'],['made',1,'Sắp xếp theo mã đề'],['score',1,'Sắp xếp điểm tăng dần'],['score',-1,'Sắp xếp điểm giảm dần']].map(o=>({t:o[2],on:LS.k==o[0]&&LS.d==o[1],fn:()=>{LS={k:o[0],d:o[1]};R.vList()}})));
  else if(b.id=='lsh')showPM([{ic:MIC.pdf,t:'Chia sẻ PDF (tổng hợp)',fn:()=>runExp(true,expPdf)},{ic:MIC.xls,t:'Chia sẻ Excel (bảng điểm)',fn:()=>runExp(true,expXls)}]);
  else if(b.id=='ldt'){if(LOCK())return;if(!e.res.length)return alert('Chưa có phiếu nào để xoá.');
-  if(confirm('Xoá TOÀN BỘ '+e.res.length+' phiếu đã chấm của bài này?\nThao tác này không thể hoàn tác.')){e.res.forEach(r=>idbDel(r.id));e.res=[];save();R.vList()}}});
+  if(await appConfirm('Xoá TOÀN BỘ '+e.res.length+' phiếu đã chấm của bài này?\nThao tác này không thể hoàn tác.')){e.res.forEach(r=>idbDel(r.id));e.res=[];save();R.vList()}}});
 MIC.pdf=MI('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>');
 /* Danh sách lớp: nhấn giữ -> Sửa tên / Xoá */
-function clsRename(id){const c=cls(id);if(!c)return;const n=(prompt('Tên lớp:',c.name)||'').trim();if(n&&n!=c.name){if(S.classes.some(x=>x!=c&&x.name.toLowerCase()==n.toLowerCase()))return alert('Tên lớp này đã có.');c.name=n;save();R.vClasses()}}
-function clsDel(id){const c=cls(id);if(!c)return;if(confirm('Xoá lớp "'+c.name+'" và danh sách học sinh? Các bài kiểm tra của lớp vẫn được giữ lại (không còn gắn lớp).')){S.exams.forEach(e=>{if(e.cls==c.id)e.cls=''});S.classes=S.classes.filter(x=>x!=c);save();R.vClasses()}}
+async function clsRename(id){const c=cls(id);if(!c)return;const v=await appPrompt('Tên lớp:',c.name);const n=(v||'').trim();if(n&&n!=c.name){if(S.classes.some(x=>x!=c&&x.name.toLowerCase()==n.toLowerCase()))return alert('Tên lớp này đã có.');c.name=n;save();R.vClasses()}}
+async function clsDel(id){const c=cls(id);if(!c)return;if(await appConfirm('Xoá lớp "'+c.name+'" và danh sách học sinh? Các bài kiểm tra của lớp vẫn được giữ lại (không còn gắn lớp).')){S.exams.forEach(e=>{if(e.cls==c.id)e.cls=''});S.classes=S.classes.filter(x=>x!=c);save();R.vClasses()}}
 lpBind($('#cll'),'.it',it=>{CC=it.dataset.id;CT='e';go('vClass')},(it,x,y)=>{const id=it.dataset.id;
  showPM([{ic:MIC.edit,t:'Sửa tên',fn:()=>clsRename(id)},{ic:MIC.del,t:'Xoá',fn:()=>clsDel(id)}],{x,y})});
 
@@ -170,7 +170,7 @@ async function shareStuQr(c){
  c.students.forEach(s=>{const k=String(s.sbd||'').trim(),n=String(s.name||'').trim();if(!n)return;
   if(!k||k=='success'||k=='type'||k=='room'){noId.push(n);return}
   const nk=nsb(k);if(seen.has(nk))return;seen.add(nk);o[k]=n;const rv=String(s.room==null?'':s.room).trim();if(rv)rmq[k]=rv});
- if(noId.length&&!confirm(noId.length+' học sinh chưa có Số báo danh nên không đưa vào mã QR:\n'+noId.slice(0,8).join(', ')+(noId.length>8?'…':'')+'\n\nVẫn tạo QR cho các học sinh còn lại?'))return;
+ if(noId.length&&!(await appConfirm(noId.length+' học sinh chưa có Số báo danh nên không đưa vào mã QR:\n'+noId.slice(0,8).join(', ')+(noId.length>8?'…':'')+'\n\nVẫn tạo QR cho các học sinh còn lại?')))return;
  const cnt=Object.keys(o).length;
  if(!cnt)return alert('Chưa có học sinh nào có Số báo danh để tạo QR.');
  if(Object.keys(rmq).length)o.room=rmq;
@@ -193,25 +193,25 @@ $('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&
 async function shareStuXls(c){if(!c.students.length)return alert('Chưa có học sinh nào để chia sẻ.');sortStu(c);
  const HR=c.students.some(s=>rmFmt(s.room)),A=[['STT','Name','Số báo danh',...(HR?['Phòng thi']:[])],...c.students.map((s,i)=>[i+1,s.name,s.sbd||'',...(HR?[roomNum(s.room)]:[])])];
  await sendBlob((c.name||'danh-sach')+'.xlsx',xlsxBlob(A,'Danh sách học sinh',-1))}
-$('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||view!='vClass'||CT!='s')return;const c=cls(CC);if(!c)return;
+$('#ha').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||view!='vClass'||CT!='s')return;const c=cls(CC);if(!c)return;
  if(b.id=='sq'){QR.cb=STUQR(c);return QR.scan()}
  if(b.id=='sp')return showPM([{ic:MIC.xls,t:'Nhập file Excel',fn:()=>fcl2.click()},{ic:MIC.img,t:'Nhập ảnh QrCode',fn:()=>{QR.cb=STUQR(c);QR.pick()}},{ic:MIC.kb,t:'Thêm thủ công',fn:()=>stuForm(c,null)}]);
  if(b.id=='ssh')return showPM([{ic:MIC.xls,t:'Chia sẻ Excel',fn:()=>shareStuXls(c)},{ic:MIC.qr,t:'Chia sẻ QrCode',fn:()=>shareStuQr(c).catch(x=>alert('Không chia sẻ được: '+(x&&x.message||x)))}]);
  if(b.id=='sdt'){if(!c.students.length)return alert('Danh sách học sinh đang trống.');
-  if(confirm('Xoá TOÀN BỘ '+c.students.length+' học sinh của lớp "'+c.name+'"?\nThao tác này không thể hoàn tác.')){c.students=[];save();R.vClass()}}});
+  if(await appConfirm('Xoá TOÀN BỘ '+c.students.length+' học sinh của lớp "'+c.name+'"?\nThao tác này không thể hoàn tác.')){c.students=[];save();R.vClass()}}});
 
 /* Lớp học > Kiểm tra: tổng hợp điểm, tìm kiếm, sắp xếp, xoá toàn bộ bài của lớp */
 $('#csq').oninput=()=>{XCQ=$('#csq').value;R.vClass()};
-$('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||view!='vClass'||CT!='e')return;const c=cls(CC);if(!c)return;
+$('#ha').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||view!='vClass'||CT!='e')return;const c=cls(CC);if(!c)return;
  if(b.id=='chx')return expClass();
  if(b.id=='chs'){const bx=$('#csb');bx.hidden=!bx.hidden;if(bx.hidden){XCQ='';$('#csq').value='';R.vClass()}else $('#csq').focus();return}
  if(b.id=='cho')return showPM([['da','Ngày tăng dần'],['dd','Ngày giảm dần'],['na','Tên A → Z'],['nd','Tên Z → A']].map(o=>({t:o[1],on:XCS==o[0],fn:()=>{XCS=o[0];R.vClass()}})));
  if(b.id=='chd'){const L=S.exams.filter(e=>e.cls==c.id);if(!L.length)return alert('Lớp này chưa có bài kiểm tra nào để xoá.');
-  if(confirm('Xoá TOÀN BỘ '+L.length+' bài kiểm tra của lớp "'+c.name+'" và kết quả chấm?\nThao tác này không thể hoàn tác.')){L.forEach(e=>e.res.forEach(r=>idbDel(r.id)));if(L.some(e=>e.id==S.cur))S.cur=null;S.exams=S.exams.filter(e=>e.cls!=c.id);XCQ='';$('#csq').value='';save();R.vClass()}}});
+  if(await appConfirm('Xoá TOÀN BỘ '+L.length+' bài kiểm tra của lớp "'+c.name+'" và kết quả chấm?\nThao tác này không thể hoàn tác.')){L.forEach(e=>e.res.forEach(r=>idbDel(r.id)));if(L.some(e=>e.id==S.cur))S.cur=null;S.exams=S.exams.filter(e=>e.cls!=c.id);XCQ='';$('#csq').value='';save();R.vClass()}}});
 /* Danh sách lớp: xoá toàn bộ lớp */
-$('#ha').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||view!='vClasses'||b.id!='chl')return;
+$('#ha').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||view!='vClasses'||b.id!='chl')return;
  if(!S.classes.length)return alert('Chưa có lớp nào để xoá.');
- if(confirm('Xoá TOÀN BỘ '+S.classes.length+' lớp và danh sách học sinh?\nCác bài kiểm tra vẫn được giữ lại (không còn gắn lớp).\nThao tác này không thể hoàn tác.')){S.exams.forEach(e=>{if(e.cls)e.cls=''});S.classes=[];save();R.vClasses()}});
+ if(await appConfirm('Xoá TOÀN BỘ '+S.classes.length+' lớp và danh sách học sinh?\nCác bài kiểm tra vẫn được giữ lại (không còn gắn lớp).\nThao tác này không thể hoàn tác.')){S.exams.forEach(e=>{if(e.cls)e.cls=''});S.classes=[];save();R.vClasses()}});
 /* ===== Xem lại: gợi ý đổi sang đúng mẫu phiếu ===== */
 let SWBUSY=false;
 function sgOk(e,r){if(!r||!r.sg)return false;return r.sg!=(r.pid||e.type)&&!!S.papers.find(x=>x.id==r.sg&&x.lay)}
@@ -228,11 +228,11 @@ async function swapOne(e,r,keep){const q=S.papers.find(x=>x.id==r.sg);if(!q||!q.
  catch(x){return'Lỗi khi đọc lại ảnh.'}
  finally{layFor(e,r)}}
 async function swapSg(rid){if(SWBUSY||LOCK())return;const e=ex(),r=e&&e.res.find(x=>x.id==rid);if(!r||!r.sg)return;
- const nm=manN(r);let keep=false;if(nm)keep=confirm('Phiếu này có '+nm+' câu đã được sửa tay.\n\nBấm OK để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).');
+ const nm=manN(r);let keep=false;if(nm)keep=await appConfirm('Phiếu này có '+nm+' câu đã được sửa tay.\n\nBấm OK để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).');
  SWBUSY=true;let m='';try{m=await swapOne(e,r,keep);save()}finally{SWBUSY=false}
  if(m)alert(m);if(view=='vList'){R.vList();hdrSync('vList')}}
 async function swapAll(){if(SWBUSY||LOCK())return;const e=ex(),L=e.res.filter(r=>sgOk(e,r));if(!L.length)return;
- const nm=L.filter(r=>manN(r)).length;let keep=false;if(nm)keep=confirm(nm+' phiếu có câu đã được sửa tay.\n\nBấm OK để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).');
+ const nm=L.filter(r=>manN(r)).length;let keep=false;if(nm)keep=await appConfirm(nm+' phiếu có câu đã được sửa tay.\n\nBấm OK để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).');
  SWBUSY=true;let okn=0;const bad=[];
  try{for(const r of L){const m=await swapOne(e,r,keep);if(m)bad.push((dn(e,r)||r.sbd||r.fn)+': '+m);else okn++}save()}finally{SWBUSY=false}
  if(bad.length)alert('Đã đổi '+okn+' phiếu. '+bad.length+' phiếu không đổi được:\n'+bad.slice(0,8).join('\n'));

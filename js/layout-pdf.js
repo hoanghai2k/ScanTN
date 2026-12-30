@@ -123,18 +123,18 @@ R.vPapers=()=>{document.querySelectorAll('#ptabs .tb').forEach(t=>t.classList.to
  $('#pgrid').innerHTML=h;
  L.forEach((q,i)=>idbGet('pp_'+q.id).then(u=>{const im=document.querySelectorAll('#pgrid .pp img')[i];if(u&&im)im.src=u}))};
 const pKeys=id=>['pp_'+id,'pz_'+id,'ppf_'+id,...['wp','wi','fp','fi'].map(k=>'pf_'+id+'_'+k)];
-$('#gsave').onclick=async()=>{if(!confirm('Lưu lại toàn bộ phiếu hiện tại?\n(Ghi đè bản lưu trước đó)'))return;
+$('#gsave').onclick=async()=>{if(!(await appConfirm('Lưu lại toàn bộ phiếu hiện tại?\n(Ghi đè bản lưu trước đó)')))return;
  const data={};for(const q of S.papers)for(const k of pKeys(q.id)){const v=await idbGet(k);if(v!==undefined)data[k]=v}
  await idbSet('snap_papers',{t:Date.now(),papers:JSON.parse(JSON.stringify(S.papers)),data});
  await new Promise(r=>setTimeout(r,300));msg2('Đã lưu '+S.papers.length+' phiếu.')};
 $('#grst').onclick=async()=>{if(LICTRIAL())return alert(LKM());const sn=await idbGet('snap_papers');if(!sn)return msg2('Chưa có bản lưu nào. Hãy bấm nút Lưu trước.');
- if(!confirm('Khôi phục phiếu về lần lưu lúc '+new Date(sn.t).toLocaleString('vi-VN')+'?\nCác thay đổi sau lần lưu đó sẽ mất.'))return;
+ if(!(await appConfirm('Khôi phục phiếu về lần lưu lúc '+new Date(sn.t).toLocaleString('vi-VN')+'?\nCác thay đổi sau lần lưu đó sẽ mất.')))return;
  S.papers.forEach(q=>delPaperData(q.id));
  for(const [k,v] of Object.entries(sn.data))await idbSet(k,v);
  S.papers=JSON.parse(JSON.stringify(sn.papers));S.papers.forEach(q=>{delete q.grp});save();
  await new Promise(r=>setTimeout(r,300));await ensureFixed();R.vPapers();msg2('Đã khôi phục.')};
 $('#ptabs').onclick=ev=>{const t=ev.target.closest('.tb');if(!t)return;PG=t.dataset.g;R.vPapers()};
-function delPaper(q){if(isLockP(q)){alert(LKM());return false}if(!confirm('Xoá phiếu này?'))return false;S.exams.forEach(e=>{if(e.type==q.id)e.type=''});delPaperData(q.id);S.papers=S.papers.filter(x=>x!==q);save();R.vPapers();return true}
+async function delPaper(q){if(isLockP(q)){alert(LKM());return false}if(!(await appConfirm('Xoá phiếu này?')))return false;S.exams.forEach(e=>{if(e.type==q.id)e.type=''});delPaperData(q.id);S.papers=S.papers.filter(x=>x!==q);save();R.vPapers();return true}
 async function viewPaper(q){let u=null;try{const t=await idbGet('pf_'+q.id+'_wi');if(t)u=JSON.parse(t).d}catch(x){}if(!u)u=await idbGet('pp_'+q.id);
  if(!u)return alert('Phiếu này chưa có ảnh để xem.');
  const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center';
@@ -146,7 +146,7 @@ function paperMenu(q){const m=$('#md'),cl=()=>{m.hidden=true;m.innerHTML=''},bs=
  idbGet('pp_'+q.id).then(u=>{const im=$('#pmi');if(im){if(u)im.src=u;else im.style.display='none'}});
  m.onclick=ev=>{if(ev.target==m)cl()};
  $('#pm_e').onclick=()=>{cl();paperForm(q)};
- $('#pm_d').onclick=()=>{if(delPaper(q))cl()};
+ $('#pm_d').onclick=async()=>{if(await delPaper(q))cl()};
  if(isLockP(q)){const g=$('#pm_e').parentNode;$('#pm_e').style.display='none';$('#pm_d').style.display='none';g.insertAdjacentHTML('beforebegin','<div class="mu" style="margin-top:10px">'+LKM()+'</div>')}
  $('#pm_v').onclick=()=>viewPaper(q);
  $('#pm_x').onclick=()=>dlPaper(q);
@@ -227,7 +227,7 @@ function paperForm(q){if(LICTRIAL())return alert(LKM());if(isLockP(q))return ale
    if(!r.ok&&Z){const r3=analyzeBlank(cwk,null);if(r3.ok){note='⚠ Không dùng được file .json ('+r.msg+') nên đã dò tự động từ PDF.\n';r=r3;how='dò tự động từ PDF'}}
    let lay=ed?q.lay||null:null;
    if(r.ok){lay=r.lay;note+=`Đã định vị bằng ${how}: Phần I ${lay.p1.length} câu, Phần II ${lay.p2.length} câu, Phần III ${lay.p3m.length} câu; ${lay.hs?'có':'KHÔNG có'} vùng Số báo danh và mã đề; ${lay.cut?'nhận được cả phiếu đầy đủ và phiếu cắt phách':'chỉ nhận phiếu đầy đủ'}.`}
-   else{if(!confirm('Không quét được vị trí trên phiếu trắng:\n'+r.msg+'\n\nVẫn lưu phiếu này? (Phiếu chỉ để lưu trữ/tải về; chưa dùng để chấm được.)')){stop();return}lay=null;note='Phiếu đã lưu nhưng chưa định vị được.'}
+   else{if(!(await appConfirm('Không quét được vị trí trên phiếu trắng:\n'+r.msg+'\n\nVẫn lưu phiếu này? (Phiếu chỉ để lưu trữ/tải về; chưa dùng để chấm được.)'))){stop();return}lay=null;note='Phiếu đã lưu nhưng chưa định vị được.'}
    const id=q?q.id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),nh=Object.assign({wp:0,wi:0,fp:0,fi:0},q&&q.has||{});
    if(W){idbDel('pf_'+id+'_wp');idbDel('pf_'+id+'_wi');nh.wp=0;nh.wi=0;const k=isPdf(W)?'wp':'wi';await idbSet('pf_'+id+'_'+k,JSON.stringify({n:W.name,d:await rdURL(W)}));nh[k]=1}
    if(J)await idbSet('pz_'+id,JSON.stringify(Object.assign({},J.o,{template:TJ?{sourceType:TJ.sourceType,fileName:TJ.fileName,width:TJ.width,height:TJ.height}:J.o.template})));
@@ -409,7 +409,7 @@ async function shareKeyXls(){const e=ex(),ks=Object.keys(e.codes);if(!ks.length)
   for(let q=0;q<e.n2;q++){const a=k.p2[q];if(/^[DS]{4}$/.test(a))v.push(a.replace(/D/g,'Đ'));else{v.push('');g.push('II.'+(q+1))}}
   for(let q=0;q<e.n3;q++){const a=String(k.p3[q]||'').trim();if(a)v.push(a);else{v.push('');g.push('III.'+(q+1))}}
   if(g.length)gap.push(c+': câu '+g.slice(0,8).join(', ')+(g.length>8?'…':''));return v});
- if(gap.length&&!confirm('Một số câu chưa có đáp án đầy đủ:\n'+gap.join('\n')+'\n\nCác ô này sẽ để trống, khi nhập lại ở thiết bị khác các câu phía sau sẽ bị dồn lên. Vẫn xuất file?'))return;
+ if(gap.length&&!(await appConfirm('Một số câu chưa có đáp án đầy đủ:\n'+gap.join('\n')+'\n\nCác ô này sẽ để trống, khi nhập lại ở thiết bị khác các câu phía sau sẽ bị dồn lên. Vẫn xuất file?')))return;
  {const raw=xlsxKey(ks,cols,e.n1,e.n2,e.n3);let out=raw;try{out=await gocWrapXlsx(e,raw)}catch(x){}await saveFile('Dap_an_'+String(e.name||'bai').replace(/[\\\/:*?"<>|]/g,'_')+'.xlsx',out)}}
 const FN=t=>String(t==null||t===''?'bai':t).replace(/[\\\/:*?"<>|]/g,'_').trim();
 function OUTF(n,b){n=tr(n);return(SHM?sendBlob:saveFile)(n,b)}
@@ -452,6 +452,6 @@ $('#fx').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f
     rows.slice(1).forEach(r=>{const raw=String(r[i]).trim(),c=D2(raw);if(!c)return;if(/^[ABCDE]$/.test(c))p1.push(c);else if(/^[DS]{4}$/.test(c))p2.push(c);else p3.push(raw.replace(/\./g,','))});
     got.push(addKey(e,h,p1,p2,p3))})}
   if(!got.length)return alert('Không tìm thấy mã đề (hàng 1, từ cột B) trong file.');
-  let mmsg='';const mn=wb.SheetNames.find(n=>gocNameKey(n)==='degoc');if(mn)mmsg=gocApplyMap(mapParse(XLSX.utils.sheet_to_csv(wb.Sheets[mn]),f.name))||'';
+  let mmsg='';const mn=wb.SheetNames.find(n=>gocNameKey(n)==='degoc');if(mn)mmsg=(await gocApplyMap(mapParse(XLSX.utils.sheet_to_csv(wb.Sheets[mn]),f.name)))||'';
   const gch=(gocHas(e)&&!mn)?gocSync(e):[];save();KC=got[0];R.vKey();alert('Đã nhập đáp án cho mã đề: '+got.join(', ')+(GOC_SKIP.length?'\nMã đề '+GOC_SKIP.join(', ')+' được giữ theo Đề gốc, bỏ qua đáp án trong file.':'')+(gch.length?'\nĐã tính lại theo Đề gốc '+gch.length+' đáp án.':'')+(mmsg?'\n'+mmsg:''));GOC_SKIP=[]}catch(x){alert('Không đọc được file Excel (kiểm tra mạng nếu là lần đầu nhập).')}};
-$('#dka').onclick=()=>{if(LOCK())return;const e=ex();if(gocOn(e)){if(!confirm('Xoá hết mã đề VÀ ánh xạ (đề gốc) của bài này? Không khôi phục được.'))return;delete e.map;delete e.orig;delete e.mapOff;e.codes={};KC=null;save();hdrSync('vKey');R.vKey();return}if(!Object.keys(e.codes).length)return alert('Chưa có mã đề nào.');if(confirm('Bạn có chắc chắn muốn xoá hết các mã đề?')){e.codes={};KC=null;save();R.vKey()}};
+$('#dka').onclick=async()=>{if(LOCK())return;const e=ex();if(gocOn(e)){if(!(await appConfirm('Xoá hết mã đề VÀ ánh xạ (đề gốc) của bài này? Không khôi phục được.')))return;delete e.map;delete e.orig;delete e.mapOff;e.codes={};KC=null;save();hdrSync('vKey');R.vKey();return}if(!Object.keys(e.codes).length)return alert('Chưa có mã đề nào.');if(await appConfirm('Bạn có chắc chắn muốn xoá hết các mã đề?')){e.codes={};KC=null;save();R.vKey()}};

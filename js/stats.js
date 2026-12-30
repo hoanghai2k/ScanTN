@@ -15,11 +15,11 @@ function axParse(t){const h=String(t).split('~');if(h[0]!='AX1'||h.length<5)thro
  h[4].split('|').forEach(rec=>{const f=rec.split('.');[[1,2],[2,2],[3,1]].forEach(([p,w])=>{const s=f[p]||'';for(let i=0;i*w<s.length;i++){const qg=AXA.indexOf(s[i*w])+1;if(qg<1)continue;let pm='';if(w==2){pm=AXP[AXA.indexOf(s[i*w+1])]||'ABCD';if(p==2)pm=pm.toLowerCase()}rows.push([f[0],p,i+1,qg,pm])}})});
  if(!rows.length)throw new Error('Mã QR ánh xạ không có dữ liệu.');return{id:h[1],k:+kn[0],n:+kn[1],rg:h[3],rows}}
 function axScan(){const e=S.cur&&ex();if(!e||LOCK())return;
- const cb={check:axParse,run:p=>{let m=e.map;
-  if(!m||!m.q||m.q.id!=p.id){if(m&&m.rows.length&&!confirm('Bài này đã có bảng ánh xạ khác. Thay bằng bảng ánh xạ từ mã QR này?'))return;m=e.map={fn:'Quét QR',rows:[],q:{id:p.id,n:p.n,g:[]}}}
+ const cb={check:axParse,run:async p=>{let m=e.map;
+  if(!m||!m.q||m.q.id!=p.id){if(m&&m.rows.length&&!(await appConfirm('Bài này đã có bảng ánh xạ khác. Thay bằng bảng ánh xạ từ mã QR này?')))return;m=e.map={fn:'Quét QR',rows:[],q:{id:p.id,n:p.n,g:[]}}}
   const cs=new Set(p.rows.map(r=>r[0]));m.rows=m.rows.filter(r=>!cs.has(r[0])).concat(p.rows);if(!m.q.g.includes(p.k))m.q.g.push(p.k);gocSync(e);save();hdrSync(view);if(view=='vStat2')R.vStat2();
   const rest=[];for(let i=1;i<=m.q.n;i++)if(!m.q.g.includes(i))rest.push(i);
-  if(rest.length){if(confirm('Đã nhận mã đề '+p.rg+' (QR '+p.k+'/'+p.n+').\nCòn thiếu QR số: '+rest.join(', ')+'.\nQuét tiếp?')){QR.cb=cb;QR.scan()}}
+  if(rest.length){if(await appConfirm('Đã nhận mã đề '+p.rg+' (QR '+p.k+'/'+p.n+').\nCòn thiếu QR số: '+rest.join(', ')+'.\nQuét tiếp?')){QR.cb=cb;QR.scan()}}
   else alert('Đã nhận đủ '+p.n+' mã QR ánh xạ. Mục ĐỀ GỐC đã sẵn sàng trong thống kê (icon mũ).')}};
  QR.cb=cb;QR.scan()}
 

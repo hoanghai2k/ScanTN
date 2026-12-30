@@ -37,7 +37,7 @@ function fillDpp(e,r){const cur=S.papers.find(x=>x.id==(r.pid||e.type)),L=S.pape
  $('#dppw').hidden=L.length<2;s.innerHTML=L.map(q=>`<option value="${q.id}"${cur&&q.id==cur.id?' selected':''}>${esc(q.name)}</option>`).join('');
  s.onchange=()=>rereadPaper(s.value)}
 async function rereadPaper(pid,keep){if(LOCK())return;const e=ex(),r=rr(),q=S.papers.find(x=>x.id==pid);if(!q||!q.lay)return;
- const nm=manN(r);if(keep===undefined)keep=nm?confirm('Phiếu này có '+nm+' câu đã được sửa tay.\n\nBấm OK để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).'):false;
+ const nm=manN(r);if(keep===undefined)keep=nm?(await appConfirm('Phiếu này có '+nm+' câu đã được sửa tay.\n\nBấm OK để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).')):false;
  const u=await idbGet(r.id);if(!u){alert('Không còn ảnh phiếu để đọc lại.');return fillDpp(e,r)}
  try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
   setLayout(layOf(q,modeOf(q,e)));const o=proc(c);if(!o){layFor(e,r);alert('Không đọc lại được ảnh này theo phiếu "'+q.name+'".');return fillDpp(e,r)}
@@ -48,7 +48,7 @@ async function rereadPaper(pid,keep){if(LOCK())return;const e=ex(),r=rr(),q=S.pa
 $('#ed').onclick=ev=>{const b=ev.target.closest('.cb');if(!b)return;if(LOCK())return;const r=rr(),d=b.dataset,q=+d.q;
  if(d.l){r.p1=sc(r.p1,q,r.p1[q]==d.l?'-':d.l);manKey(r,'1.'+q)}else{const i=+d.r;r.p2[q]=sc(r.p2[q],i,r.p2[q][i]==d.v?'-':d.v);manKey(r,'2.'+q+'.'+i)}
  sync();upd()};
-$('#dmanx').onclick=()=>{if(LOCK())return;const r=rr(),e=ex(),pid=r.pid||e.type;if(!S.papers.find(x=>x.id==pid&&x.lay))return alert('Không có phiếu mẫu để đọc lại.');if(!confirm('Xoá '+manN(r)+' câu đã sửa tay và đọc lại phiếu này theo kết quả của máy?'))return;rereadPaper(pid,false)};
+$('#dmanx').onclick=async()=>{if(LOCK())return;const r=rr(),e=ex(),pid=r.pid||e.type;if(!S.papers.find(x=>x.id==pid&&x.lay))return alert('Không có phiếu mẫu để đọc lại.');if(!(await appConfirm('Xoá '+manN(r)+' câu đã sửa tay và đọc lại phiếu này theo kết quả của máy?')))return;rereadPaper(pid,false)};
 $('#dsbd').oninput=ev=>{const r=rr(),e=ex();r.sbd=ev.target.value.trim();if(!r.name)$('#dname').value=lookup(e,r.sbd);{const rm=stuRoom(e,r.sbd);if(rm){r.room=rm;$('#droom').value=rm}}upd()};
 $('#droom').oninput=ev=>{const r=rr();if(!r)return;r.room=rmFmt(ev.target.value);saveSoon()};
 $('#droom').onchange=ev=>{const r=rr();if(!r)return;ev.target.value=r.room=rmFmt(ev.target.value);save()};
@@ -56,7 +56,7 @@ $('#dsbd').onfocus=()=>{$('#dsbd').dataset.prev=rr().sbd||''};$('#dsbd').onchang
 $('#dname').oninput=ev=>{rr().name=ev.target.value.trim();saveSoon()};
 $('#dname').onchange=()=>stuFill();
 $('#dmad').onchange=e=>{rr().made=e.target.value;upd()};
-$('#dd').onclick=()=>{if(LOCK())return;if(confirm('Xoá bài này?')){const e=ex();idbDel(DET);e.res=e.res.filter(r=>r.id!=DET);save();go('vList')}};
+$('#dd').onclick=async()=>{if(LOCK())return;if(await appConfirm('Xoá bài này?')){const e=ex();idbDel(DET);e.res=e.res.filter(r=>r.id!=DET);save();go('vList')}};
 function dline(e,g){
  const w1=[],w3=[];for(let q=0;q<e.n1;q++)if(!g.o1[q])w1.push(q+1);for(let q=0;q<e.n3;q++)if(!g.o3[q])w3.push(q+1);
  const p2=g.o2.map(a=>a.filter(Boolean).length+'/4').join(' , ');

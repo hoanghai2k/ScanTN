@@ -38,7 +38,7 @@ async function licInit(){
 LICREADY=licInit();
 
 
-function licFeat(t){if(confirm('🔒 '+t+' chỉ dùng được ở bản đã kích hoạt.\n\nMở màn hình Kích hoạt?'))go('vLic')}
+async function licFeat(t){if(await appConfirm('🔒 '+t+' chỉ dùng được ở bản đã kích hoạt.\n\nMở màn hình Kích hoạt?'))go('vLic')}
 
 R.vLic=()=>{const st=$('#licst'),id=licFmtId(LICMID);$('#licid').textContent=id||'…';let h;
  if(LIC.ok)h='<div class="lt" style="color:#1e8e4e">'+(LIC.kind=='trial'?'✅ Dùng thử đầy đủ (có thời hạn)':'✅ Đã kích hoạt')+'</div><div>Người dùng: <b style="color:#d32f2f">'+esc(LIC.name||'—')+'</b></div><div>Thời hạn: <b style="color:#d32f2f">'+(LIC.exp?'đến '+licFmtDate(LIC.exp)+' (còn '+licDaysLeft(LIC.exp)+' ngày)':'vĩnh viễn')+'</b></div>';
@@ -52,7 +52,7 @@ $('#liczl').addEventListener('click',()=>{const t='Xin chào Admin, tôi cần k
 $('#liccp').onclick=async()=>{await LICREADY;toast(await licCopy(licFmtId(LICMID))?'Đã sao chép mã thiết bị':'Không sao chép được, hãy chọn và chép tay')};
 $('#licsh').onclick=async()=>{await LICREADY;const t=licReq(),P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
  try{if(P&&P.share){await P.share({text:t,dialogTitle:'Gửi mã thiết bị cho Admin'});return}if(navigator.share){await navigator.share({text:t});return}}catch(x){if(x&&x.name=='AbortError')return}
- if(await licCopy(t))toast('Đã sao chép. Hãy dán vào Zalo/Email để gửi Admin.');else prompt('Sao chép mã thiết bị:',t)};
+ if(await licCopy(t))toast('Đã sao chép. Hãy dán vào Zalo/Email để gửi Admin.');else await appPrompt('Sao chép mã thiết bị:',t)};
 $('#licgo').onclick=async()=>{const k=$('#lickey').value.trim();if(!k)return licMsg('Hãy dán KEY vào ô trên.',1);await LICREADY;const r=await licVerify(k);
  if(!r.ok)return licMsg(r.err,1);const kk=k.replace(/\s+/g,'');localStorage.setItem(LK_KEY,kk);idbSet('lic_key',kk);LIC={ok:true,name:r.p.u||'',exp:r.p.e||0,kind:r.p.k||'full',err:''};licTs();$('#lickey').value='';R.vLic();licMsg('✅ Kích hoạt thành công.');toast('✅ Kích hoạt thành công');licBadge()};
 {const g1=go;go=function(v){if((v=='vStat'||v=='vStat2')&&LICTRIAL()){licFeat('Thống kê');return}return g1.apply(this,arguments)}}

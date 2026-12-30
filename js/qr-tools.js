@@ -81,7 +81,7 @@ const QR={stream:null,timer:null,last:null};
  QR.close=()=>{reset();ov.hidden=true;QR.cb=null};
  const onQR=t=>{const cb=QR.cb;
   if(cb){try{const p=cb.check(t);QR.close();cb.run(p)}catch(x){say('❌ '+(x&&x.message||x));show(t)}return}
-  if(/^\s*AX2~/.test(String(t))){try{const r=ax2Ingest(String(t).trim());if(r.done){QR.close();if(r.msg)alert(r.msg)}else{say(r.msg,!/đã quét rồi/.test(r.msg))}}catch(x){say('❌ '+(x&&x.message||x));show(t)}return}
+  if(/^\s*AX2~/.test(String(t))){Promise.resolve(ax2Ingest(String(t).trim())).then(r=>{if(r.done){QR.close();if(r.msg)alert(r.msg)}else{say(r.msg,!/đã quét rồi/.test(r.msg))}}).catch(x=>{say('❌ '+(x&&x.message||x));show(t)});return}
   try{const got=nhapTuQR(t);QR.close();alert('Đã nhập đáp án từ QR cho mã đề: '+got.join(', '))}catch(x){say('❌ '+(x&&x.message||x));show(t)}};
  QR.scan=async(note)=>{QR.mode='cam';reset();ov.hidden=false;if(!await lib())return;
   try{QR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});vid.srcObject=QR.stream;vid.style.display='block';await vid.play();
@@ -203,7 +203,7 @@ const QR={stream:null,timer:null,last:null};
  $('#pchg').onclick=()=>{if(!S.exams.length)return alert('Chưa có bài kiểm tra nào. Hãy tạo bài ở mục Kiểm tra.');
   $('#plx').innerHTML=S.exams.map(x=>`<div class="chip${x.id==S.cur?' on':''}" data-id="${esc2(x.id)}" style="display:block;margin:0 0 6px;word-break:break-word">${esc2(x.name)}</div>`).join('');plShow(1)};
  $('#plx').onclick=ev=>{const c=ev.target.closest('.chip');if(!c)return;const x=S.exams.find(e=>String(e.id)==c.dataset.id);if(x){S.cur=x.id;showCur()}plShow(0)};
- $('#pqr').onclick=()=>{if(!S.cur||!ex())return alert('Hãy bấm "Đổi bài" để chọn bài thi cần nhận ảnh.');
-  if(!confirm('Nhận ảnh vào bài:\n"'+ex().name+'" ?'))return;
+ $('#pqr').onclick=async()=>{if(!S.cur||!ex())return alert('Hãy bấm "Đổi bài" để chọn bài thi cần nhận ảnh.');
+  if(!(await appConfirm('Nhận ảnh vào bài:\n"'+ex().name+'" ?')))return;
   go('vScan');if(view!='vScan')return;QR.cb=CB;QR.scan()};
 })();

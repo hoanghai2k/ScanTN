@@ -8,7 +8,36 @@ if(!S.mg){try{if(S.sens&&S.sens!=75)S.nd=Object.assign({a:.10,b:.15,c:.60},S.nd,
 let _saveTm=null;
 const save=()=>{clearTimeout(_saveTm);try{roGuard();fixGuard();localStorage.setItem('tncham2',JSON.stringify(S))}catch(e){msg2('Bộ nhớ đầy, hãy xoá bớt bài cũ.')}};
 const saveSoon=()=>{clearTimeout(_saveTm);_saveTm=setTimeout(save,250)};
-const msg2=t=>alert(t);
+/* ===== Hộp thoại thông báo / xác nhận / nhập liệu ở giữa màn hình ===== */
+const _dlgQ=[];let _dlgOpen=false;
+const _dlgTr=t=>typeof tr==='function'?tr(String(t)):String(t);
+function _dlgNext(){
+ if(_dlgOpen||!_dlgQ.length)return;
+ _dlgOpen=true;
+ const it=_dlgQ.shift(),ov=document.createElement('div');
+ ov.id='dlgov';ov.setAttribute('role',it.k==='alert'?'alertdialog':'dialog');ov.setAttribute('aria-modal','true');
+ const tt=it.title||(it.k==='confirm'?'Xác nhận':it.k==='prompt'?'Nhập thông tin':'Thông báo');
+ const escH=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+ ov.innerHTML=`<div class="dlgbox"><div class="dlgti">${escH(_dlgTr(tt))}</div><div class="dlgmsg">${escH(_dlgTr(it.msg))}</div>${it.k==='prompt'?`<input id="dlginp" type="text" value="${escH(it.def||'')}">`:''}<div class="dlgft">${it.k==='alert'?'':`<button type="button" class="btn g" id="dlgno">${escH(_dlgTr('Huỷ'))}</button>`}<button type="button" class="btn${it.danger?' r':''}" id="dlgok">${escH(_dlgTr('OK'))}</button></div></div>`;
+ document.body.appendChild(ov);
+ const close=val=>{document.removeEventListener('keydown',onKey);ov.remove();_dlgOpen=false;it.res(val);_dlgNext()};
+ const okBtn=ov.querySelector('#dlgok'),noBtn=ov.querySelector('#dlgno'),inp=ov.querySelector('#dlginp');
+ const okAct=()=>close(it.k==='prompt'?(inp?inp.value:''):true);
+ const noAct=()=>close(it.k==='prompt'?null:false);
+ const onKey=ev=>{if(ev.key==='Escape'){ev.preventDefault();it.k==='alert'?close(undefined):noAct()}else if(ev.key==='Enter'&&(it.k==='alert'||inp)){ev.preventDefault();okAct()}};
+ okBtn.onclick=()=>it.k==='alert'?close(undefined):okAct();
+ if(noBtn)noBtn.onclick=noAct;
+ ov.onclick=ev=>{if(ev.target===ov)it.k==='alert'?close(undefined):noAct()};
+ ov._cancel=()=>it.k==='alert'?close(undefined):noAct();
+ document.addEventListener('keydown',onKey);
+ setTimeout(()=>{try{if(inp){inp.focus();inp.select()}else okBtn.focus()}catch(e){}},30);
+}
+function appAlert(msg,title){return new Promise(res=>{_dlgQ.push({k:'alert',msg:msg==null?'':String(msg),title,res});_dlgNext()})}
+function appConfirm(msg,opts){const o=opts||{};return new Promise(res=>{_dlgQ.push({k:'confirm',msg:msg==null?'':String(msg),title:o.title,danger:o.danger!==undefined?o.danger:/\bxo[aá]\b|\bxóa\b/i.test(String(msg||'')),res});_dlgNext()})}
+function appPrompt(msg,def,title){return new Promise(res=>{_dlgQ.push({k:'prompt',msg:msg==null?'':String(msg),def:def==null?'':String(def),title,res});_dlgNext()})}
+window.appAlert=appAlert;window.appConfirm=appConfirm;window.appPrompt=appPrompt;
+window.alert=m=>{appAlert(m)};
+const msg2=t=>appAlert(t);
 const DB=new Promise(r=>{try{const q=indexedDB.open('tn2',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const idbSet=(k,v)=>new Promise(async r=>{try{const db=await DB;if(!db)return r(false);const tx=db.transaction('img','readwrite');tx.oncomplete=()=>r(true);tx.onerror=tx.onabort=()=>r(false);tx.objectStore('img').put(v,k)}catch(e){r(false)}});
 const idbDel=k=>new Promise(async r=>{try{const db=await DB;if(!db)return r(false);const tx=db.transaction('img','readwrite');tx.oncomplete=()=>r(true);tx.onerror=tx.onabort=()=>r(false);tx.objectStore('img').delete(k)}catch(e){r(false)}});
@@ -33,6 +62,7 @@ const goBack=()=>CAPV?capDone():PCLS&&view=='vClasses'?pclsBack():go(view=='vMen
 /* nút Back của điện thoại (trình duyệt/PWA): quay lại màn hình trước thay vì thoát; ở Trang chủ thì mới thoát */
 if(MOBILE){const keep=()=>history.pushState({a:2},'');history.replaceState({a:1},'');keep();
  addEventListener('popstate',()=>{
+  if(document.getElementById('dlgov')){document.getElementById('dlgov')._cancel();return keep()}
   if($('#drp').classList.contains('on')){drClose();return keep()}
   if(!$('#md').hidden){$('#md').click();return keep()}
   if(!$('#camov').hidden){(AUTO?autoStop():closeCam());return keep()}
@@ -56,6 +86,7 @@ document.querySelectorAll('[data-img]').forEach(i=>i.src=IMG[i.dataset.img]);doc
  let AP=null;try{AP=(C.Plugins&&C.Plugins.App)||(C.registerPlugin&&C.registerPlugin('App'))}catch(e){}
  if(!AP||typeof AP.addListener!=='function')return;
  AP.addListener('backButton',()=>{
+  if(document.getElementById('dlgov')){document.getElementById('dlgov')._cancel();return}
   if(document.getElementById('cfm')&&document.getElementById('cfm').classList.contains('on')){document.getElementById('cfm').classList.remove('on');return}
   if($('#drp').classList.contains('on'))return drClose();
   if(!$('#md').hidden)return $('#md').click();
@@ -94,7 +125,7 @@ function modal(title,fs,ok,del,pre,extra){const m=$('#md');
  m.innerHTML=`<div class="mb"><h3 style="margin:0 0 8px">${title}</h3>${pre||''}${fs.map((f,i)=>`<label class="f">${f.l}</label><input id="mf${i}" value="${esc(f.v)}"${f.m?` inputmode="${f.m}"`:''}>`).join('')}${extra?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button class="btn g" id="mc" style="margin:0">Huỷ</button><button class="btn" id="mo" style="margin:0">Lưu</button><button class="btn r" id="mdl" style="margin:0">Xoá</button><button class="btn g" id="mx" style="margin:0">⬇ ${extra.l}</button></div>`:`<div class="row" style="margin-top:14px"><button class="btn g" id="mc" style="margin:0">Huỷ</button><button class="btn" id="mo" style="margin:0">Lưu</button></div>${del?'<button class="btn r" id="mdl" style="margin:10px 0 0">Xoá</button>':''}`}</div>`;m.hidden=false;
  const cl=()=>{m.hidden=true;m.innerHTML=''};$('#mc').onclick=cl;m.onclick=ev=>{if(ev.target==m)cl()};
  $('#mo').onclick=()=>{if(ok(fs.map((f,i)=>$('#mf'+i).value.trim()))!==false)cl()};
- if(extra)$('#mx').onclick=extra.fn;if(del)$('#mdl').onclick=()=>{if(confirm('Xoá mục này?')){del();cl()}};setTimeout(()=>{const f=$('#mf0');f&&f.focus()},50)}
+ if(extra)$('#mx').onclick=extra.fn;if(del)$('#mdl').onclick=async()=>{if(await appConfirm('Xoá mục này?')){del();cl()}};setTimeout(()=>{const f=$('#mf0');f&&f.focus()},50)}
 
 /* Trang chủ + tạo bài */
 function nrm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
@@ -161,12 +192,12 @@ $('#cr').onclick=async()=>{const v=i=>parseFloat($(i).value)||0,cl=(x,m)=>Math.m
  if(!d)return alert('Ngày tạo không hợp lệ. Hãy chọn lại ngày tạo.');
  const e={id:Date.now().toString(36),ts:Date.now(),name:$('#nn').value.trim()||'Bài mới',n1:cl(v('#n1'),capOf($('#lt').value)[0]),t1:v('#t1'),n2:cl(v('#n2'),capOf($('#lt').value)[1]),p2:[v('#a1'),v('#a2'),v('#a3'),v('#a4')],n3:cl(v('#n3'),capOf($('#lt').value)[2]),t3:v('#t3'),type:$('#lt').value,tn:$('#lt').value?$('#lt').selectedOptions[0].text:'',mode:(document.querySelector('input[name=pm]:checked')||{}).value||'full',cls:$('#lp').value,date:d,codes:{},res:[],map:MPS.v||undefined};
  if(!(e.n1+e.n2+e.n3))return alert('Bài thi phải có ít nhất 1 câu.');
- const tot=newTot();if(tot!==10&&tot!==20&&!confirm('Tổng điểm là '+fmt(tot)+' !!!'))return;
+ const tot=newTot();if(tot!==10&&tot!==20&&!(await appConfirm('Tổng điểm là '+fmt(tot)+' !!!')))return;
  if(EDIT){const o=S.exams.find(x=>x.id==EDIT);if(o.ro){EDIT=null;return roMsg()}
   if(!e.type&&o.type)return alert('Hãy chọn loại phiếu.');
   const q=S.papers.find(x=>x.id==e.type),op=S.papers.find(x=>x.id==o.type),chg=e.type!==o.type,rd=!!(chg&&q&&q.lay&&o.res.length),mdChg=!!(op&&q&&op.md!=q.md);
-  if(rd&&!confirm('Đổi loại phiếu: '+o.res.length+' bài đã chấm sẽ được đọc lại từ ảnh theo phiếu mới. Tiếp tục?'))return;
-   const nMan=rd?o.res.reduce((a,r)=>a+manN(r),0):0,keepM=nMan?confirm('Có '+nMan+' câu đã được sửa tay ở '+o.res.filter(r=>manN(r)).length+' bài.\n\nBấm OK để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).'):false;
+  if(rd&&!(await appConfirm('Đổi loại phiếu: '+o.res.length+' bài đã chấm sẽ được đọc lại từ ảnh theo phiếu mới. Tiếp tục?')))return;
+   const nMan=rd?o.res.reduce((a,r)=>a+manN(r),0):0,keepM=nMan?(await appConfirm('Có '+nMan+' câu đã được sửa tay ở '+o.res.filter(r=>manN(r)).length+' bài.\n\nBấm OK để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).')):false;
   const m0=exMode(o);if(!o.mode&&m0)o.mode=m0; /* kiểu phiếu giữ nguyên */
   ['name','cls','date','n1','t1','n2','p2','n3','t3','type','tn'].forEach(k=>o[k]=e[k]);if(MPS.v!==undefined){if(MPS.v)o.map=MPS.v;else delete o.map}gocSync(o);
   let rs=null;

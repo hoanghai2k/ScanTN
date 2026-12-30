@@ -58,7 +58,7 @@ const audioInit=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioConte
 const shutter=()=>{try{audioInit();if(!AC)return;const t=AC.currentTime;[0,.11].forEach((d,k)=>{const n=AC.sampleRate*.06|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=k?1600:2600;f.Q.value=.8;g.gain.value=1.4;s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t+d)})}catch(e){}};
 
 $('#fc').onchange=async ev=>{const fs=[...ev.target.files];ev.target.value='';const cb=CAMCB||doScan;CAMCB=null;
- if(fs.length==1&&/^image/.test(fs[0].type)){try{const bm=await createImageBitmap(fs[0]),k=frameOK(bm);if(bm.close)bm.close();if(!k.ok&&!confirm('⚠ '+k.why+'\nVẫn chấm ảnh này? (Bấm Hủy để chụp lại)'))return}catch(e){}}
+ if(fs.length==1&&/^image/.test(fs[0].type)){try{const bm=await createImageBitmap(fs[0]),k=frameOK(bm);if(bm.close)bm.close();if(!k.ok&&!(await appConfirm('⚠ '+k.why+'\nVẫn chấm ảnh này? (Bấm Hủy để chụp lại)')))return}catch(e){}}
  cb(fs)};
 /* camera: điện thoại mở app chụp ảnh của máy, máy tính mở camera trực tiếp */
 const closeCam=()=>{clearInterval(window.LIVE);{const lv=$('#camlv');if(lv){lv.textContent='';lv.hidden=true}}if(CAMS){CAMS.getTracks().forEach(t=>t.stop());CAMS=null}$('#camv').srcObject=null;$('#camov').hidden=true;{const t=$('#camtop');if(t)t.hidden=true}{const g=$('#camg');g&&g.classList.remove('ok')}try{if(view=='vMenu'&&R.vMenu)R.vMenu()}catch(x){}};

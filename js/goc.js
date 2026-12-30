@@ -273,7 +273,7 @@ function gocHdrBtn(){
   const on=gocOn(e);
   return `<button id="hmap" title="${on?'Ánh xạ: đang bật (bấm để tắt)':'Ánh xạ: đang tắt (bấm để bật)'}" style="opacity:${on?1:.4}"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>`;
 }
-document.addEventListener('click',ev=>{
+document.addEventListener('click',async ev=>{
   const b=ev.target.closest&&ev.target.closest('#hmap');if(!b)return;
   ev.stopPropagation();ev.preventDefault();
   const e=ex();if(!gocRaw(e))return;
@@ -282,7 +282,7 @@ document.addEventListener('click',ev=>{
     alert('Đã tắt ánh xạ cho bài này. Đáp án mã đề có thể sửa tay như bài không có mapping.');
     return;
   }
-  if(Object.keys(e.codes).length&&!confirm('Bật ánh xạ sẽ tính lại đáp án mã đề theo Đề gốc; các đáp án đã sửa tay sẽ bị ghi đè. Tiếp tục?'))return;
+  if(Object.keys(e.codes).length&&!(await appConfirm('Bật ánh xạ sẽ tính lại đáp án mã đề theo Đề gốc; các đáp án đã sửa tay sẽ bị ghi đè. Tiếp tục?')))return;
   delete e.mapOff;
   const ch=gocSync(e);save();hdrSync('vKey');R.vKey();
   alert('Đã bật ánh xạ.'+(ch.length?'\nĐã cập nhật '+ch.length+' đáp án theo Đề gốc.':''));
@@ -369,9 +369,9 @@ function ax2Build(e,idOverride){
 }
 
 /* áp ánh xạ vào bài đang mở (dùng chung cho nhập CSV/Excel/QR). Trả về thông báo, hoặc null nếu huỷ */
-function gocApplyMap(m){
+async function gocApplyMap(m){
   const e=ex();if(!e)throw new Error('Chưa mở bài thi.');
-  if(gocRaw(e)&&!confirm('Thay ánh xạ hiện có của bài này bằng ánh xạ mới?'))return null;
+  if(gocRaw(e)&&!(await appConfirm('Thay ánh xạ hiện có của bài này bằng ánh xạ mới?')))return null;
   e.map=m;delete e.mapOff;
   const ch=gocSync(e);save();hdrSync('vKey');R.vKey();
   return 'Đã nhập ánh xạ: '+m.rows.length+' dòng'+(m.goc?' (có đề gốc)':' (không có đề gốc, suy từ đáp án mã đề đã nhập)')+(ch.length?'\nĐã cập nhật '+ch.length+' đáp án theo đề gốc.':'');
@@ -379,7 +379,7 @@ function gocApplyMap(m){
 
 /* nhận 1 mã QR AX2 (quét camera hoặc chọn ảnh). Ghép đủ các phần rồi mới nhập. */
 var AX2S=null;
-function ax2Ingest(t){
+async function ax2Ingest(t){
   const p=ax2Parse(t),g=JSON.stringify(p.goc);
   if(AX2S&&AX2S.id===p.id&&AX2S.n===p.n&&AX2S.g!==g)throw new Error('Các phần QR này không cùng một ánh xạ.');
   if(!AX2S||AX2S.id!==p.id||AX2S.n!==p.n)AX2S={id:p.id,n:p.n,g,parts:{}};
@@ -392,7 +392,7 @@ function ax2Ingest(t){
   Object.values(AX2S.parts).forEach(pp=>pp.rows.forEach(r=>{const k=r[0]+'|'+r[1]+'|'+r[2];if(!seen.has(k)){seen.add(k);rows.push(r)}}));
   const m={fn:'QR ánh xạ '+p.id,rows,goc:p.goc};
   AX2S=null;
-  return {done:true,msg:gocApplyMap(m)||''};
+  return {done:true,msg:(await gocApplyMap(m))||''};
 }
 
 /* xuất QR ánh xạ: mỗi phần 1 ảnh PNG */
@@ -432,7 +432,7 @@ document.addEventListener('change',async ev=>{
       if(!nm)throw new Error('File Excel không có sheet "Đề gốc".');
       text=XLSX.utils.sheet_to_csv(wb.Sheets[nm]);
     }else text=await f.text();
-    const msg=gocApplyMap(mapParse(text,f.name));
+    const msg=await gocApplyMap(mapParse(text,f.name));
     if(msg)alert(msg);
   }catch(err){alert(err.message)}
 },false);

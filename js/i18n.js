@@ -7,7 +7,7 @@ const NOFRAG=new Set(["Sáng", "Tối", "Trắng", "Kem", "Đen", "Cam", "Tím",
  document.querySelectorAll('input[name=clang]').forEach(r=>{r.checked=r.value===S.lang;r.onchange=()=>{S.lang=r.value;save();setTimeout(()=>location.reload(),300)}});
  if(S.lang!=='en')return;
  document.documentElement.lang='en';document.title=tr(document.title);
- ['alert','confirm','prompt'].forEach(n=>{const f=window[n].bind(window);window[n]=(m,d)=>f(tr(String(m)),d)});
+ /* appAlert/appConfirm/appPrompt tự dịch bằng tr() */
  {const P=CanvasRenderingContext2D.prototype,ft=P.fillText,mt=P.measureText;P.fillText=function(t,...a){return ft.call(this,tr(String(t)),...a)};P.measureText=function(t){return mt.call(this,tr(String(t)))}}
  const AT=['title','placeholder','aria-label','alt'];
  const fix=r=>{if(r.nodeType===3){const v=tr(r.nodeValue);if(v!==r.nodeValue)r.nodeValue=v;return}

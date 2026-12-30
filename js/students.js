@@ -1,18 +1,18 @@
 /* ===== họ tên / số báo danh trong bài: chọn từ danh sách lớp, hoặc nhập ngoài danh sách ===== */
 let PCLS=null,CLSASKED=new Set();
 const nmKey=t=>String(t||'').trim().replace(/\s+/g,' ').toLowerCase();
-function stuFill(){if(LOCK())return;const r=rr(),e=ex(),c=e.cls&&cls(e.cls),ns=$('#dname').value.trim(),sb=$('#dsbd').value.trim(),sbInp=$('#dsbd');
+async function stuFill(){if(LOCK())return;const r=rr(),e=ex(),c=e.cls&&cls(e.cls),ns=$('#dname').value.trim(),sb=$('#dsbd').value.trim(),sbInp=$('#dsbd');
  r.sbd=sb;
  if(dupSbd(e,r)){alert(`Số báo danh ${sb} đã có ở bài khác trong bài kiểm tra này. Không thể nhập trùng.`);const p=sbInp.dataset.prev||'';r.sbd=p;sbInp.value=p;save();upd();return}
  if(!c){r.name=ns;r.sbd=sb;save();upd();
-  if((ns||sb)&&!CLSASKED.has(r.id)){CLSASKED.add(r.id);if(confirm('Bài này chưa thuộc lớp nào.\nTạo lớp mới để gắn bài và lưu học sinh này vào lớp?')){PCLS={eid:e.id,rid:r.id,name:ns,sbd:sb};go('vClasses');addClass()}}
+  if((ns||sb)&&!CLSASKED.has(r.id)){CLSASKED.add(r.id);if(await appConfirm('Bài này chưa thuộc lớp nào.\nTạo lớp mới để gắn bài và lưu học sinh này vào lớp?')){PCLS={eid:e.id,rid:r.id,name:ns,sbd:sb};go('vClasses');addClass()}}
   return}
  const bySbd=sb?c.students.find(x=>nsb(x.sbd)==nsb(sb)):null,byNm=ns?c.students.find(x=>nmKey(x.name)==nmKey(ns)):null;
  const m=bySbd&&(!ns||nmKey(bySbd.name)==nmKey(ns))?bySbd:(byNm&&!sb?byNm:null);
  if(m){r.sbd=m.sbd||'';r.name='';$('#dname').value=m.name;$('#dsbd').value=m.sbd||'';if(m.room){r.room=rmFmt(m.room);$('#droom').value=r.room}save();upd();return}
  if(bySbd){r.sbd=sb;r.name=ns;save();upd();alert(`Số báo danh ${sb} đã là của "${bySbd.name}" trong lớp "${c.name}". Bài giữ tên vừa nhập, không thêm vào lớp.`);return}
  r.sbd=sb;r.name=ns;
- if(ns&&sb&&confirm(`Học sinh "${ns}" (SBD ${sb}) chưa có trong lớp "${c.name}".\nBấm OK để thêm vào lớp và giữ lại.\nBấm Huỷ để chỉ giữ trong bài này.`)){c.students.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:ns,sbd:sb});sortStu(c);r.name=''}
+ if(ns&&sb&&(await appConfirm(`Học sinh "${ns}" (SBD ${sb}) chưa có trong lớp "${c.name}".\nBấm OK để thêm vào lớp và giữ lại.\nBấm Huỷ để chỉ giữ trong bài này.`))){c.students.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:ns,sbd:sb});sortStu(c);r.name=''}
  save();upd()}
 
 
@@ -75,7 +75,7 @@ async function impStudents(f,all){const cur=all?null:cls(CC);
   const cell=(r,i)=>i>=0&&r[i]!=null?String(r[i]).trim():'',data=rows.slice(hasH?1:0),hasC=ci>=0&&data.some(r=>cell(r,ci));
   if(all){const named=data.filter(r=>cell(r,ni)),miss=named.filter(r=>!hasC||!clsKey(cell(r,ci))).length;
    if(miss&&miss==named.length)return alert(`Cả ${miss} học sinh trong file đều chưa có Lớp nên chưa nhập được.\nHãy bổ sung tên lớp (cột Lớp) rồi nhập lại.`);
-   if(miss&&!confirm(`Có ${miss}/${named.length} học sinh chưa có Lớp.\n\nOK: nhập tiếp ${named.length-miss} học sinh có lớp, bỏ qua ${miss} học sinh còn lại.\nHuỷ (Cancel): dừng lại để bổ sung lớp trong file Excel.`))return}
+   if(miss&&!(await appConfirm(`Có ${miss}/${named.length} học sinh chưa có Lớp.\n\nOK: nhập tiếp ${named.length-miss} học sinh có lớp, bỏ qua ${miss} học sinh còn lại.\nHuỷ (Cancel): dừng lại để bổ sung lớp trong file Excel.`)))return}
   const newC=[],touched=new Set();let add=0,upd=0,updR=0,skip=0;
   data.forEach(r=>{const n=cell(r,ni),b=cell(r,si),rm=cell(r,ri),lc=hasC?cell(r,ci):'';if(!n)return;
    let c=cur;
