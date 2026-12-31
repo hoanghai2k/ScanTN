@@ -17,6 +17,6 @@
     :'Mở menu của trình duyệt, rồi chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính". Nếu đã cài rồi, hãy mở ScanTN từ biểu tượng trên máy.')};
   wrap.appendChild(btn);
   const mmg=document.getElementById('mmg');
-  if(mmg&&mmg.parentNode)mmg.insertAdjacentElement('afterend',wrap);
+  if(mmg&&mmg.parentNode)mmg.insertAdjacentElement('beforebegin',wrap);
   else document.body.appendChild(wrap)});
 })();
