@@ -5,7 +5,7 @@ if(!CUS_FZ.includes(+S.cFz))S.cFz=100;
 if(!['sys','light','dark'].includes(S.cThm))S.cThm='sys';
 if(typeof S.cBg!=='string')S.cBg='#e8f1fb';
 if(typeof S.cAc!=='string')S.cAc='#1558b0';
-S.cShow=Object.assign({img:true,tot:true,part:true,warn:true},S.cShow||{});
+S.cShow={img:true,tot:true,part:true,warn:true}; /* luôn bật tất cả */
 function cusApply(){
  document.body.style.zoom=(S.cFz||100)/100;
  const de=document.documentElement,st=de.style;

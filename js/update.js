@@ -143,6 +143,7 @@ async function updCheck(manual){
   else if(manual)updMsg('✅ Bạn đang dùng phiên bản mới nhất ('+VER+').','#2e7d32')}
  catch(x){if(manual)updMsg('Không kiểm tra được cập nhật: '+esc(x.message||x),'#d32f2f')}
  finally{if(manual)updBusy(false)}}
-setTimeout(()=>{try{if(navigator.onLine===false)return;if(Date.now()-(updSt().last||0)<UPD_TTL)return;updCheck(false)}catch(x){}},4500);
+/* bản PWA tự cập nhật qua service worker: ẩn mục Cập nhật, không tự kiểm tra */
+{const it=$('#sti-upd');if(it){it.style.setProperty('display','none','important');const h=it.previousElementSibling;if(h&&h.classList.contains('sgh'))h.style.setProperty('display','none','important')}}
 {const vb=$('#updbtn');if(vb)vb.onclick=()=>updCheck(true);}
 {const f=R.vSettings;R.vSettings=function(){f.apply(this,arguments);const v=$('#upv');if(v)v.textContent='Đang dùng phiên bản '+VER+' · Kiểm tra phiên bản mới của phần mềm'}}
