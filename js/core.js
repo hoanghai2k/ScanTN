@@ -94,7 +94,7 @@ function modal(title,fs,ok,del,pre,extra){const m=$('#md');
  m.innerHTML=`<div class="mb"><h3 style="margin:0 0 8px">${title}</h3>${pre||''}${fs.map((f,i)=>`<label class="f">${f.l}</label><input id="mf${i}" value="${esc(f.v)}"${f.m?` inputmode="${f.m}"`:''}>`).join('')}${extra?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button class="btn g" id="mc" style="margin:0">Huỷ</button><button class="btn" id="mo" style="margin:0">Lưu</button><button class="btn r" id="mdl" style="margin:0">Xoá</button><button class="btn g" id="mx" style="margin:0">⬇ ${extra.l}</button></div>`:`<div class="row" style="margin-top:14px"><button class="btn g" id="mc" style="margin:0">Huỷ</button><button class="btn" id="mo" style="margin:0">Lưu</button></div>${del?'<button class="btn r" id="mdl" style="margin:10px 0 0">Xoá</button>':''}`}</div>`;m.hidden=false;
  const cl=()=>{m.hidden=true;m.innerHTML=''};$('#mc').onclick=cl;m.onclick=ev=>{if(ev.target==m)cl()};
  $('#mo').onclick=()=>{if(ok(fs.map((f,i)=>$('#mf'+i).value.trim()))!==false)cl()};
- if(extra)$('#mx').onclick=extra.fn;if(del)$('#mdl').onclick=()=>{if(confirm('Xoá mục này?')){del();cl()}};setTimeout(()=>{const f=$('#mf0');f&&f.focus()},50)}
+ if(extra)$('#mx').onclick=extra.fn;if(del)$('#mdl').onclick=async()=>{if(await appConfirm('Xoá mục này?')){del();cl()}};setTimeout(()=>{const f=$('#mf0');f&&f.focus()},50)}
 
 /* Trang chủ + tạo bài */
 function nrm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
@@ -161,12 +161,12 @@ $('#cr').onclick=async()=>{const v=i=>parseFloat($(i).value)||0,cl=(x,m)=>Math.m
  if(!d)return alert('Ngày tạo không hợp lệ. Hãy chọn lại ngày tạo.');
  const e={id:Date.now().toString(36),ts:Date.now(),name:$('#nn').value.trim()||'Bài mới',n1:cl(v('#n1'),capOf($('#lt').value)[0]),t1:v('#t1'),n2:cl(v('#n2'),capOf($('#lt').value)[1]),p2:[v('#a1'),v('#a2'),v('#a3'),v('#a4')],n3:cl(v('#n3'),capOf($('#lt').value)[2]),t3:v('#t3'),type:$('#lt').value,tn:$('#lt').value?$('#lt').selectedOptions[0].text:'',mode:(document.querySelector('input[name=pm]:checked')||{}).value||'full',cls:$('#lp').value,date:d,codes:{},res:[],map:MPS.v||undefined};
  if(!(e.n1+e.n2+e.n3))return alert('Bài thi phải có ít nhất 1 câu.');
- const tot=newTot();if(tot!==10&&tot!==20&&!confirm('Tổng điểm là '+fmt(tot)+' !!!'))return;
+ const tot=newTot();if(tot!==10&&tot!==20&&!(await appConfirm('Tổng điểm là '+fmt(tot)+' !!!')))return;
  if(EDIT){const o=S.exams.find(x=>x.id==EDIT);if(o.ro){EDIT=null;return roMsg()}
   if(!e.type&&o.type)return alert('Hãy chọn loại phiếu.');
   const q=S.papers.find(x=>x.id==e.type),op=S.papers.find(x=>x.id==o.type),chg=e.type!==o.type,rd=!!(chg&&q&&q.lay&&o.res.length),mdChg=!!(op&&q&&op.md!=q.md);
-  if(rd&&!confirm('Đổi loại phiếu: '+o.res.length+' bài đã chấm sẽ được đọc lại từ ảnh theo phiếu mới. Tiếp tục?'))return;
-   const nMan=rd?o.res.reduce((a,r)=>a+manN(r),0):0,keepM=nMan?confirm('Có '+nMan+' câu đã được sửa tay ở '+o.res.filter(r=>manN(r)).length+' bài.\n\nBấm OK để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).'):false;
+  if(rd&&!(await appConfirm('Đổi loại phiếu: '+o.res.length+' bài đã chấm sẽ được đọc lại từ ảnh theo phiếu mới. Tiếp tục?')))return;
+   const nMan=rd?o.res.reduce((a,r)=>a+manN(r),0):0,keepM=nMan?(await appConfirm('Có '+nMan+' câu đã được sửa tay ở '+o.res.filter(r=>manN(r)).length+' bài.\n\nBấm Đồng ý để GIỮ các câu đã sửa tay (khuyên dùng).\nBấm Huỷ để đọc lại toàn bộ theo phiếu mới (xoá các câu sửa tay).')):false;
   const m0=exMode(o);if(!o.mode&&m0)o.mode=m0; /* kiểu phiếu giữ nguyên */
   ['name','cls','date','n1','t1','n2','p2','n3','t3','type','tn'].forEach(k=>o[k]=e[k]);if(MPS.v!==undefined){if(MPS.v)o.map=MPS.v;else delete o.map}gocSync(o);
   let rs=null;

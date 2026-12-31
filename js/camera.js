@@ -1,6 +1,6 @@
 /* ===== v4: CHẤM BÀI bằng camera (có 4 ô sáng định vị) – dùng chung chụp từng bài và chụp tự động ===== */
 let CAMBUSY=false;
-const toast=t=>{let d=$('#toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>d.className='',5500)};
+const toast=t=>{if(window.appToast)return window.appToast(t,4000);let d=$('#toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>d.className='',4000)};
 const vib=()=>{if(!S.vib)return;try{if(navigator.vibrate){navigator.vibrate(150);return}const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H&&H.vibrate)H.vibrate({duration:150})}catch(e){}};
 const camMsg=(t,bad)=>{if($('#camov').hidden){toast(t);return}const s=$('#camst');s.hidden=false;s.textContent=t;s.style.color=bad?'#fa0':'#fff'};
 const AUTOUI=()=>{};

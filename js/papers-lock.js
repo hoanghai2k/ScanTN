@@ -28,10 +28,10 @@ function plkPanel(){const m=$('#md'),on=plkOn(),cl=()=>{m.hidden=true;m.innerHTM
  m.hidden=false;m.onclick=ev=>{if(ev.target==m)cl()};$('#lkcl').onclick=cl;
  const chk=()=>{if(!on)return true;const p=$('#lkcur').value;if(!p){alert('Hãy nhập mật khẩu hiện tại.');return false}if(!plkOk(p)){alert('Sai mật khẩu.');return false}return true};
  if(on){
-  $('#lkun').onclick=()=>{if(!chk())return;if(!confirm('Mở khoá tất cả phiếu?'))return;PLK.lk.clear();FIXP.forEach(id=>PLK.rel.add(id));plkSave();R.vPapers();cl();msg2('Đã mở khoá tất cả phiếu.')};
-  $('#lkall').onclick=()=>{if(!chk())return;if(!confirm('Khoá tất cả phiếu?'))return;S.papers.forEach(q=>PLK.lk.add(q.id));plkSave();R.vPapers();cl();msg2('Đã khoá tất cả phiếu.')}}
- $('#lkchg').onclick=()=>{if(!chk())return;const a=$('#lknew').value,b=$('#lknew2').value;if(a!==b)return alert('Hai lần nhập mật khẩu mới chưa khớp.');
-  if(!a){if(!confirm('Để trống mật khẩu = KHÔNG KHOÁ: tất cả phiếu sẽ sửa / xoá được.\nTiếp tục?'))return;PLK.pw='';FIXP.forEach(id=>PLK.rel.add(id))}
+  $('#lkun').onclick=async()=>{if(!chk())return;if(!(await appConfirm('Mở khoá tất cả phiếu?')))return;PLK.lk.clear();FIXP.forEach(id=>PLK.rel.add(id));plkSave();R.vPapers();cl();msg2('Đã mở khoá tất cả phiếu.')};
+  $('#lkall').onclick=async()=>{if(!chk())return;if(!(await appConfirm('Khoá tất cả phiếu?')))return;S.papers.forEach(q=>PLK.lk.add(q.id));plkSave();R.vPapers();cl();msg2('Đã khoá tất cả phiếu.')}}
+ $('#lkchg').onclick=async()=>{if(!chk())return;const a=$('#lknew').value,b=$('#lknew2').value;if(a!==b)return alert('Hai lần nhập mật khẩu mới chưa khớp.');
+  if(!a){if(!(await appConfirm('Để trống mật khẩu = KHÔNG KHOÁ: tất cả phiếu sẽ sửa / xoá được.\nTiếp tục?')))return;PLK.pw='';FIXP.forEach(id=>PLK.rel.add(id))}
   else PLK.pw=pwHash('plock',a);
   plkSave();R.vPapers();cl();msg2(a?'Đã đổi mật khẩu.':'Đã tắt khoá (mật khẩu để trống).')};
  setTimeout(()=>{try{($('#lkcur')||$('#lknew')).focus()}catch(x){}},60)}

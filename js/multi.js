@@ -35,13 +35,13 @@ MB5.onclick=ev=>{if(ev.target.id=='addsub')SUBS.push(newS());else if(ev.target.c
  if(!keep)SUBS=m?(s?s.subj.map(q=>({...q,p2:[...q.p2],a:q.n1?q.t1/q.n1:0,b:q.n3?q.t3/q.n3:0})):[newS()]):null;
  H5.textContent=SUBS?'5. Cấu trúc đề, điểm':'5. Cấu trúc đề';for(let el=H5.nextElementSibling;el&&el!==MB5;el=el.nextElementSibling)el.classList.toggle('mhide',!!SUBS);
  MB5.style.display=SUBS?'':'none';if(SUBS&&!keep)drawSubs()}}
-{const one=$('#cr').onclick;$('#cr').onclick=function(){if(!SUBS)return one.apply(this,arguments);
+{const one=$('#cr').onclick;$('#cr').onclick=async function(){if(!SUBS)return one.apply(this,arguments);
  const type=$('#lt').value,md=+(document.querySelector('input[name=md]:checked')||{}).value,d=pdate(fromIso($('#nd').value)),o=EDIT&&S.exams.find(x=>x.id==EDIT),K=capOf(type),len=md-2;
  if(!d)return alert('Ngày tạo không hợp lệ.');if(!type)return alert('Hãy chọn loại phiếu.');if(o&&o.res.length&&(o.type!=type))return alert('Bài đã chấm, không đổi được loại phiếu.');
  for(const[i,s]of SUBS.entries()){if(!s.ten)return alert(`Môn ${i+1}: chưa nhập tên môn.`);if(s.ma.length!=len||!/^\d+$/.test(s.ma))return alert(`Môn ${s.ten}: mã môn sai định dạng. Mã đề ${md} số thì mã môn gồm ${len} chữ số (${len==1?'0–9':'00–99'}).`);
   if(SUBS.findIndex(q=>q.ma==s.ma)!=i||SUBS.findIndex(q=>q.ten.toLowerCase()==s.ten.toLowerCase())!=i)return alert(`Môn ${s.ten}: trùng tên hoặc mã môn.`);if(s.n1>K[0]||s.n2>K[1]||s.n3>K[2])return alert(`Môn ${s.ten}: phiếu chỉ có tối đa ${K[0]} – ${K[1]} – ${K[2]} câu.`);if(!(s.n1+s.n2+s.n3))return alert(`Môn ${s.ten}: phải có ít nhất 1 câu.`)}
  const subj=SUBS.map(s=>({ten:s.ten,ma:s.ma,n1:s.n1,t1:s.n1*s.a,n2:s.n2,p2:[...s.p2],n3:s.n3,t3:s.n3*s.b})),top=k=>Math.max(...subj.map(s=>s[k]));
- if(!confirm('Kiểm tra lại các môn:\n\n'+SUBS.map(s=>`• ${s.ten} (mã ${s.ma}): ${s.n1} – ${s.n2} – ${s.n3} câu, tổng ${fmt(totS(s))} điểm`).join('\n')+`\n\nTổng cộng: ${fmt(SUBS.reduce((a,s)=>a+totS(s),0))} điểm. OK để lưu, Huỷ để sửa.`))return;
+ if(!(await appConfirm('Kiểm tra lại các môn:\n\n'+SUBS.map(s=>`• ${s.ten} (mã ${s.ma}): ${s.n1} – ${s.n2} – ${s.n3} câu, tổng ${fmt(totS(s))} điểm`).join('\n')+`\n\nTổng cộng: ${fmt(SUBS.reduce((a,s)=>a+totS(s),0))} điểm. Đồng ý để lưu, Huỷ để sửa.`)))return;
  const v={name:$('#nn').value.trim()||'Bài mới',cls:$('#lp').value,date:d,type,tn:$('#lt').selectedOptions[0].text,md,subj,n1:top('n1'),t1:top('t1'),n2:top('n2'),p2:subj[0].p2,n3:top('n3'),t3:top('t3')};
  if(o){Object.assign(o,v);EDIT=null;save();go('vHome')}else{const e={id:Date.now().toString(36),ts:Date.now(),mode:(document.querySelector('input[name=pm]:checked')||{}).value||'full',codes:{},res:[],...v};S.exams.push(e);S.cur=e.id;save();MB=NC&&cls(NC)?'vClass':'vHome';NC=null;go('vMenu')}}}
 
