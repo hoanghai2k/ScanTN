@@ -147,7 +147,7 @@ function paint(cv,DI,e,r,g,wn){layFor(e,r);const fl=r.full,H=fl?980+OFF:980;cv.w
   [[r.sbd,r.hs,NHS,HS],[r.made,r.hm,NHM,HM]].forEach(([val,auto,n,F])=>{val=String(val||'').trim();if(!/^\d+$/.test(val))return;
    const t=auto&&String(auto).replace(/\D/g,'')===val?String(auto):val.padStart(n,' ').slice(-n);
    [...t].forEach((ch,c)=>{if(/\d/.test(ch)){const p=F(c,+ch);x.beginPath();x.arc(p[0],p[1],9,0,7);x.stroke()}})})}
- x.fillStyle='rgba(255,196,0,.4)';wn.forEach(w=>{if(w.k==1){const p=P1(w.q,0);x.fillRect(p[0]-38,p[1]-12,P1(w.q,3)[0]-p[0]+76,24)}else if(w.k==2)w.i.forEach(i=>{const a=P2(w.q,i,0),b=P2(w.q,i,1);x.fillRect(a[0]-14,a[1]-12,b[0]-a[0]+28,24)});else if(w.k==3){const p=P3m(w.q);x.fillRect(p[0]-23,p[1]-41,125,26)}});
+ x.fillStyle='rgba(255,196,0,.4)';wn.forEach(w=>{if(w.k==1){if(w.q>=e.n1)return;const p=P1(w.q,0);x.fillRect(p[0]-38,p[1]-12,P1(w.q,3)[0]-p[0]+76,24)}else if(w.k==2){if(w.q>=e.n2)return;w.i.forEach(i=>{const a=P2(w.q,i,0),b=P2(w.q,i,1);x.fillRect(a[0]-14,a[1]-12,b[0]-a[0]+28,24)})}else if(w.k==3){if(w.q>=e.n3)return;const p=P3m(w.q);x.fillRect(p[0]-23,p[1]-41,125,26)}});
  const OK='#1b8a4b',BAD='#d32f2f',OR='#f59e0b',BL='#1976d2',ring=(p,c,d)=>{x.strokeStyle=c;x.setLineDash(d?[4,3]:[]);x.beginPath();x.arc(p[0],p[1],10,0,7);x.stroke()};
  for(let q=0;q<e.n1;q++){const a=r.p1[q],kk=k&&k.p1[q];
   if('ABCD'.includes(a)&&a!='-')ring(P1(q,a.charCodeAt(0)-65),!k||(kk=='-'&&kf(k,1,q)=='0')?OR:g.o1[q]?OK:BAD);
@@ -158,9 +158,9 @@ function paint(cv,DI,e,r,g,wn){layFor(e,r);const fl=r.full,H=fl?980+OFF:980;cv.w
  /* Phần III: câu sai thì xét từng cột - trùng đáp án: xanh lá, sai: đỏ, ô đúng chưa tô: xanh lam nét đứt */
  for(let q=0;q<e.n3;q++)p3Marks(q,r.p3[q],k&&k.p3[q],!g?OR:g.o3[q]?OK:null,!!k&&!!g&&!g.o3[q]&&kf(k,3,q)=='0',(p,c,d)=>ring(p,c||BL,d),OK,BAD);
  if(g){x.setLineDash([]);x.strokeStyle='#e00000';x.lineWidth=4;const ln=(a,b,c,d)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()};
-  for(let q=0;q<e.n1;q++)if(!g.o1[q]){const p=P1(q,0);ln(p[0]-42,p[1],p[0]-8,p[1])}
-  for(let q=0;q<e.n2;q++)for(let i=0;i<4;i++)if(!g.o2[q][i]){const p=P2(q,i,0);ln(p[0]-26,p[1],p[0]-12,p[1])}
-  for(let q=0;q<e.n3;q++)if(!g.o3[q]){const p=P3m(q);ln(p[0]-25,p[1]-27,p[0]+33,p[1]-27)}}
+  for(let q=0;q<e.n1&&q<g.o1.length;q++)if(!g.o1[q]){const p=P1(q,0);ln(p[0]-42,p[1],p[0]-8,p[1])}
+  for(let q=0;q<e.n2&&q<g.o2.length;q++)for(let i=0;i<4;i++)if(!g.o2[q][i]){const p=P2(q,i,0);ln(p[0]-26,p[1],p[0]-12,p[1])}
+  for(let q=0;q<e.n3&&q<g.o3.length;q++)if(!g.o3[q]){const p=P3m(q);ln(p[0]-25,p[1]-27,p[0]+33,p[1]-27)}}
  x.setLineDash([])}
 function upd(){const e=ex(),r=rr(),g=grade(e,r);save();const wn=warns(e,r);$('#dw').innerHTML=wlg(wn);
  $('#dsc').textContent=g?fmt(g.t)+' điểm':'Chưa có đáp án';

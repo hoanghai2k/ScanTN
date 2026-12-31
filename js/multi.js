@@ -5,6 +5,8 @@ function subOf(e,made){const m=String(made||'');return e.subj?e.subj.findIndex(s
 /* chạy fn với cấu trúc của môn ứng với mã đề */
 function withSub(e,made,fn){const s=e&&e.subj&&e.subj[subOf(e,made)];if(!s)return fn();const o={};['n1','t1','n2','p2','n3','t3'].forEach(k=>{o[k]=e[k];e[k]=s[k]});try{return fn()}finally{Object.assign(e,o)}}
 {const g=grade;grade=(e,r)=>e.subj&&subOf(e,r.made)<0?null:withSub(e,r.made,()=>g(e,r))}
+{const w=warns;warns=(e,r)=>withSub(e,r&&r.made,()=>w(e,r))}
+{const p=paint;paint=function(cv,DI,e,r,g,wn){return withSub(e,r&&r.made,()=>p.apply(this,arguments))}}
 {const x=expPage;expPage=function(e,r){const a=arguments;return withSub(e,r.made,()=>x.apply(this,a))}}
 {const v=R.vDet;R.vDet=function(){const e=ex(),r=e&&e.res.find(q=>q===DET||q.id===DET),a=arguments;return withSub(e,r&&r.made,()=>v.apply(this,a))}}
 {const s0=srt;srt=(e,s)=>{const a=s0(e,s);if(!e.subj||s.k!='sbd')return a;const n=t=>/^\d+$/.test(nsb(t.r.sbd))?+nsb(t.r.sbd):Infinity,m=t=>{const i=subOf(e,t.r.made);return i<0?99:i};return a.sort((x,y)=>(n(x)==n(y)?0:(n(x)-n(y))*s.d)||m(x)-m(y))}}

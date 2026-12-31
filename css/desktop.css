@@ -94,3 +94,6 @@ html.uipc .cols3 .g2.v{grid-template-columns:minmax(0,1fr)}
 html.uipc .cols3 input{width:100%;box-sizing:border-box}
 html.uipc .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 html.uipc .row2 input,html.uipc .row2 select{width:100%;box-sizing:border-box;height:52px}
+html.uipc #vSettings .sset>.sgh-bai{grid-column:2;grid-row:1;align-self:end;padding:12px 0 2px}
+html.uipc #vSettings .sset>#sti-multi{grid-column:1;grid-row:2}
+html.uipc #vSettings .sset>#sti-w4{grid-column:2;grid-row:2}
