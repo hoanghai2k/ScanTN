@@ -29,7 +29,7 @@ async function shareWizard(ctx){ctx=ctx||{};
  const exams=S.exams.filter(e=>E.includes(e.id)&&!e.ro),classes=S.classes.filter(c=>C.includes(c.id)),papers=S.papers.filter(q=>P.includes(q.id));
  const lightPapers=[...new Set(exams.map(e=>e.type).filter(Boolean))].filter(id=>!P.includes(id)).map(id=>S.papers.find(x=>x.id==id)).filter(Boolean);
  let pr=null;if(exams.length){pr=await shareProt();if(!pr)return}
- const img=exams.some(e=>e.res.length)&&(await appConfirm('Kèm cả ảnh các phiếu đã quét?\n\nOK = kèm ảnh (file nặng hơn, máy kia xem lại được hình phiếu)\nHuỷ = chỉ gửi đáp án, điểm và danh sách (file nhẹ)'));
+ const img=exams.some(e=>e.res.length)&&confirm('Kèm cả ảnh các phiếu đã quét?\n\nOK = kèm ảnh (file nặng hơn, máy kia xem lại được hình phiếu)\nHuỷ = chỉ gửi đáp án, điểm và danh sách (file nhẹ)');
  const nm=[exams.length?'Bài':'',classes.length?'Lớp':'',papers.length?'Phiếu':''].filter(Boolean).join('_');
  const pk=roPack(exams,pr),bd=await bundle({exams:pk.exams,classes,papers,lightPapers,img});if(pk.share)bd.share=pk.share;
  await sendFile('(Chia sẻ) '+nm+(pk.share?'_ChiXem':'')+'.json',bd)}
@@ -47,7 +47,7 @@ async function importData(f){let d;try{d=JSON.parse(await f.text())}catch(x){ret
  const E=d.exams||[],C=d.classes||[],P=d.papers||[],G=d.groups||[];if(!E.length&&!C.length&&!P.length)return alert('File không có dữ liệu.');
  const RV=roVerify(d),roNote=RV.tamper?'\n\n⚠️ File này đã bị chỉnh sửa ngoài phần mềm hoặc mất dấu bảo vệ: các bài kiểm tra chỉ được nhập ở chế độ CHỈ XEM và không mở khoá được.':RV.prot?'\n\n🔒 File có mật khẩu bảo vệ'+(RV.by?' (người chấm: '+RV.by+')':'')+': các bài kiểm tra sẽ ở chế độ CHỈ XEM. Muốn sửa phải nhập đúng mật khẩu do người chấm đặt. Nếu máy đã có bản chỉ xem cũ của bài này, bản mới hơn sẽ thay thế bản cũ.':'';
  const nr=E.reduce((s,e)=>s+(e.res||[]).length,0);
- if(!(await appConfirm(`File chứa: ${E.length} bài kiểm tra (${nr} bài đã chấm), ${C.length} lớp, ${P.length} mẫu phiếu.\n\nNhập vào máy này? Mục nào trùng sẽ được bỏ qua, mục mới sẽ được thêm vào. Dữ liệu cũ trên máy được giữ nguyên.${roNote}`)))return;
+ if(!confirm(`File chứa: ${E.length} bài kiểm tra (${nr} bài đã chấm), ${C.length} lớp, ${P.length} mẫu phiếu.\n\nNhập vào máy này? Mục nào trùng sẽ được bỏ qua, mục mới sẽ được thêm vào. Dữ liệu cũ trên máy được giữ nguyên.${roNote}`))return;
  const st={pf:0,eu:0,ea:0,es:0,ra:0,ca:0,cs:0,sa:0,pa:0,ps:0,ga:0},cmap={},hsP=new Set(),hsK=new Set(G.filter(g=>g&&g.hsg).map(g=>g.k)),skipK=new Set(),nn=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ');
  /* lớp học: lớp trùng (cùng id hoặc cùng tên) → bỏ qua, chỉ thêm học sinh mới */
  C.forEach(c=>{let o=S.classes.find(x=>x.id==c.id)||S.classes.find(x=>nn(x.name)==nn(c.name));
@@ -64,7 +64,11 @@ async function importData(f){let d;try{d=JSON.parse(await f.text())}catch(x){ret
   if(same||T<=fixT(q.id)){st.ps++;ks.forEach(k=>skipK.add(k));continue}
   await fixApply(n,T,new Set(Object.keys(d.imgs||{}).filter(k=>ks.includes(k))));st.pf++}
 
- P.forEach(q=>{if(FIXH.has(q.id))return;if(S.papers.some(x=>x.id==q.id)){st.ps++;PKEYS(q.id).forEach(k=>skipK.add(k));return}
+ /* phiếu trùng mã nhưng khác nội dung/ảnh so với file: hỏi để cập nhật theo file */
+ const norm=q=>{const n=Object.assign({},q);delete n.grp;delete n.fxT;return JSON.stringify(n,Object.keys(n).sort())},DIFF=new Set();
+ for(const q of P){const cur=S.papers.find(x=>x.id==q.id);if(!cur||FIXH.has(q.id))continue;let same=norm(cur)===norm(q);for(const k of PKEYS(q.id)){const u=(d.imgs||{})[k];if(same&&u!==undefined&&(await idbGet(k))!==u)same=false}if(!same)DIFF.add(q.id)}
+ const upd=DIFF.size>0&&confirm(`Có ${DIFF.size} mẫu phiếu đã có trên máy nhưng khác nội dung trong file.\n\nOK: cập nhật theo file.\nHuỷ: giữ phiếu đang có.`);
+ P.forEach(q=>{if(FIXH.has(q.id))return;const at=S.papers.findIndex(x=>x.id==q.id);if(at>=0){if(upd&&DIFF.has(q.id)){const n=Object.assign({},q);delete n.grp;S.papers[at]=n;st.pf++}else{st.ps++;PKEYS(q.id).forEach(k=>skipK.add(k))}return}
   const n=Object.assign({},q);if(n.grp){if(hsK.has(n.grp)||n.grp=='h4'||n.grp=='h3')hsP.add(n.id);delete n.grp}
   S.papers.push(n);st.pa++});
  /* bài kiểm tra: bài trùng (cùng id) → bỏ qua, bài mới → thêm vào */
@@ -80,7 +84,7 @@ async function importData(f){let d;try{d=JSON.parse(await f.text())}catch(x){ret
   S.exams.push(e);st.ea++;st.ra+=rs.length});
  for(const [k,u] of Object.entries(d.imgs||{})){if(skipK.has(k))continue;await idbSet(k,u)}
  save();try{R[view]&&R[view]()}catch(x){}
- alert('Đã nhập xong.\n'+[st.ea&&`• Bài kiểm tra mới: ${st.ea} (${st.ra} bài đã chấm)`,st.pf&&`• Phiếu cố định được cập nhật bản mới: ${st.pf}`,st.eu&&`• Bài chỉ xem được cập nhật bản mới: ${st.eu}`,st.es&&`• Bài kiểm tra trùng (bản trên máy mới hơn hoặc giống), bỏ qua: ${st.es}`,st.ca&&`• Lớp mới: ${st.ca}`,st.cs&&`• Lớp trùng, bỏ qua: ${st.cs}`,st.sa&&`• Học sinh mới thêm vào lớp: ${st.sa}`,st.pa&&`• Mẫu phiếu mới: ${st.pa}`,st.ps&&`• Mẫu phiếu trùng, bỏ qua: ${st.ps}`].filter(Boolean).join('\n')||'Không có gì mới để thêm (toàn bộ đã có trên máy này).')}
+ alert('Đã nhập xong.\n'+[st.ea&&`• Bài kiểm tra mới: ${st.ea} (${st.ra} bài đã chấm)`,st.pf&&`• Phiếu được cập nhật theo file: ${st.pf}`,st.eu&&`• Bài chỉ xem được cập nhật bản mới: ${st.eu}`,st.es&&`• Bài kiểm tra trùng (bản trên máy mới hơn hoặc giống), bỏ qua: ${st.es}`,st.ca&&`• Lớp mới: ${st.ca}`,st.cs&&`• Lớp trùng, bỏ qua: ${st.cs}`,st.sa&&`• Học sinh mới thêm vào lớp: ${st.sa}`,st.pa&&`• Mẫu phiếu mới: ${st.pa}`,st.ps&&`• Mẫu phiếu trùng, bỏ qua: ${st.ps}`].filter(Boolean).join('\n')||'Không có gì mới để thêm (toàn bộ đã có trên máy này).')}
 
 /* ===== phiếu dựng sẵn trong mục Giấy thi (Mã đề 4 số và Mã đề 3 số) ===== */
 

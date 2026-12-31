@@ -47,7 +47,7 @@ $('#ha').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
  else if(b.id=='hd'){if(!S.exams.length)return alert('Chưa có bài kiểm tra nào để xoá.');
   if(confirm('Xoá TOÀN BỘ '+S.exams.length+' bài kiểm tra và kết quả chấm?\nThao tác này không thể hoàn tác.')){S.exams.forEach(e=>e.res.forEach(r=>idbDel(r.id)));S.exams=[];S.cur=null;XHQ='';$('#hsq').value='';save();R.vHome()}}
  else if(b.id=='hq')$('#qscan').click();
- else if(b.id=='hp'){if(LOCK())return;showPM([{ic:MIC.img,t:'Nhập ảnh QrCode',fn:()=>$('#qimg').click()},{ic:MIC.xls,t:'Nhập từ Excel (*.xlsx)',fn:()=>$('#fx').click()},{ic:MIC.kb,t:'Nhập thủ công',fn:()=>openKE(null)}])}
+ else if(b.id=='hp'){if(LOCK())return;showPM([{ic:MIC.img,t:'Nhập ảnh QrCode',fn:()=>$('#qimg').click()},{ic:MIC.xls,t:'Nhập từ Excel (*.xlsx)',fn:()=>$('#fx').click()},{ic:MIC.kb,t:'Nhập thủ công',fn:()=>openKE(null)}].slice(ex().subj?1:0))}
  else if(b.id=='hdk'){if(LOCK())return;$('#dka').click()}
  else if(b.id=='hsh'){const e=ex();if(!Object.keys(e.codes).length)return alert('Chưa có mã đề nào để chia sẻ.');
   const go2=w=>{$('#sk').click();const x=$(w);x&&x.click()};

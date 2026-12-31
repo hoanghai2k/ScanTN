@@ -450,8 +450,10 @@ $('#fx').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f
   for(const nm of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:false,defval:''});if(!rows.length)continue;
    rows[0].forEach((h,i)=>{h=String(h).trim();if(i<1||!/^\d+$/.test(h))return;const p1=[],p2=[],p3=[];
     rows.slice(1).forEach(r=>{const raw=String(r[i]).trim(),c=D2(raw);if(!c)return;if(/^[ABCDE]$/.test(c))p1.push(c);else if(/^[DS]{4}$/.test(c))p2.push(c);else p3.push(raw.replace(/\./g,','))});
-    got.push(addKey(e,h,p1,p2,p3))})}
+    got.push([h,p1,p2,p3])})}
   if(!got.length)return alert('Không tìm thấy mã đề (hàng 1, từ cột B) trong file.');
+  const kerr=keyErr(e,got);if(kerr.length)return alert('Tải đáp án lỗi – chưa nhập đáp án nào:\n\n'+kerr.slice(0,12).join('\n')+(kerr.length>12?'\n…':'')+'\n\nHãy tải file mẫu ở mục "Mẫu file Excel", điền đúng số câu / số ý rồi nhập lại.');
+  got.forEach((q,i)=>got[i]=addKey(e,...q));
   let mmsg='';const mn=wb.SheetNames.find(n=>gocNameKey(n)==='degoc');if(mn)mmsg=gocApplyMap(mapParse(XLSX.utils.sheet_to_csv(wb.Sheets[mn]),f.name))||'';
   const gch=(gocHas(e)&&!mn)?gocSync(e):[];save();KC=got[0];R.vKey();alert('Đã nhập đáp án cho mã đề: '+got.join(', ')+(GOC_SKIP.length?'\nMã đề '+GOC_SKIP.join(', ')+' được giữ theo Đề gốc, bỏ qua đáp án trong file.':'')+(gch.length?'\nĐã tính lại theo Đề gốc '+gch.length+' đáp án.':'')+(mmsg?'\n'+mmsg:''));GOC_SKIP=[]}catch(x){alert('Không đọc được file Excel (kiểm tra mạng nếu là lần đầu nhập).')}};
 $('#dka').onclick=()=>{if(LOCK())return;const e=ex();if(gocOn(e)){if(!confirm('Xoá hết mã đề VÀ ánh xạ (đề gốc) của bài này? Không khôi phục được.'))return;delete e.map;delete e.orig;delete e.mapOff;e.codes={};KC=null;save();hdrSync('vKey');R.vKey();return}if(!Object.keys(e.codes).length)return alert('Chưa có mã đề nào.');if(confirm('Bạn có chắc chắn muốn xoá hết các mã đề?')){e.codes={};KC=null;save();R.vKey()}};

@@ -87,3 +87,10 @@ html.uiwait body{visibility:hidden}
 #gsave,#grst,#glock{display:none!important}
 /* mục cài đặt đã cố định */
 #sti-cb,#sti-cbao,#sti-xl{display:none!important}
+html:not(.uipc) #sti-multi,html.uipc #sti-as,.mhide{display:none!important}
+html:not(.uipc) #sam,html.uipc:not(.multi) #sam,html.uipc.multi #sa{display:none!important}
+html.uipc .cols3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+html.uipc .cols3 .g2.v{grid-template-columns:minmax(0,1fr)}
+html.uipc .cols3 input{width:100%;box-sizing:border-box}
+html.uipc .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+html.uipc .row2 input,html.uipc .row2 select{width:100%;box-sizing:border-box;height:52px}

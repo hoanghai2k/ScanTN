@@ -80,7 +80,7 @@ const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 const cls=id=>S.classes.find(c=>c.id==id),nsb=t=>String(t==null?'':t).trim().replace(/^0+(?=\d)/,'');
 const lookup=(e,sbd)=>{const c=e.cls&&cls(e.cls),k=nsb(sbd);if(!c||!k)return'';const s=c.students.find(x=>nsb(x.sbd)==k);return s?s.name:''};
 const dn=(e,r)=>r.name||lookup(e,r.sbd);
-const dupSbd=(e,r)=>{const k=nsb(r.sbd);return /^\d+$/.test(k)&&e.res.some(x=>x!==r&&nsb(x.sbd)==k)};
+const dupSbd=(e,r)=>{const k=nsb(r.sbd);return /^\d+$/.test(k)&&e.res.some(x=>x!==r&&nsb(x.sbd)==k&&(!e.subj||subOf(e,x.made)==subOf(e,r.made)))};
 const wlg=wn=>{let h=wn.filter(x=>x.k==0).map(x=>`<div style="color:var(--bl)">⚠ ${x.m}</div>`).join('');const G=new Map();const add=(g,p,n)=>{if(!G.has(g))G.set(g,{1:[],2:[],3:[]});G.get(g)[p].push(n)};
  wn.forEach(x=>{if(x.k==1||x.k==3)add(x.g,x.k,x.n);else if(x.k==2)x.ys.forEach(([g,n])=>add(g,2,n))});
  G.forEach((v,g)=>{h+=`<div style="margin-top:4px">⚠ ${g} :`+[1,2,3].filter(p=>v[p].length).map(p=>`<div style="padding-left:18px">Phần ${p}: ${v[p].join(', ')}</div>`).join('')+'</div>'});return h};
