@@ -47,8 +47,71 @@ MB5.onclick=ev=>{if(ev.target.id=='addsub')SUBS.push(newS());else if(ev.target.c
  const v={name:$('#nn').value.trim()||'Bài mới',cls:$('#lp').value,date:d,type,tn:$('#lt').selectedOptions[0].text,md,subj,n1:top('n1'),t1:top('t1'),n2:top('n2'),p2:subj[0].p2,n3:top('n3'),t3:top('t3')};
  if(o){Object.assign(o,v);EDIT=null;save();go('vHome')}else{const e={id:Date.now().toString(36),ts:Date.now(),mode:(document.querySelector('input[name=pm]:checked')||{}).value||'full',codes:{},res:[],...v};S.exams.push(e);S.cur=e.id;save();MB=NC&&cls(NC)?'vClass':'vHome';NC=null;go('vMenu')}}}
 
-/* Excel điểm: 1 sheet, mỗi học sinh 1 dòng */
+/* Excel điểm: máy tính nhiều môn dùng 2 sheet (Bảng điểm + Thống kê gộp theo SBD) */
+function xlsxMultiScore(e,groups){
+ const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',WS='application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml',
+  X=t=>tr(String(t)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),
+  cl=i=>{let s='',n=i+1;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s},
+  len=v=>v==null?0:[...String(v)].length,
+  mk=(ref,v,s)=>v===''||v==null?`<c r="${ref}" s="${s}"/>`:typeof v=='number'?`<c r="${ref}" s="${s}"><v>${v}</v></c>`:`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`,
+  rw=(r,c)=>`<row r="${r}" ht="16" customHeight="1">${c}</row>`,
+  rd=x=>Math.round(x*100)/100,
+  num=t=>/^[1-9]\d{0,14}$/.test(String(t))?+t:t,
+  ds=a=>a=='D'?'Đ':a=='S'?'S':'';
+ /* Sheet 1: Bảng điểm */
+ const hd1=['TT','Họ và tên','Số báo danh','Tổng điểm','Môn thi','Mã đề','P1','P2','P3'];
+ const w1=[5,22,13,11,12,10,7.5,7.5,7.5];
+ hd1.forEach((v,i)=>w1[i]=Math.max(w1[i],rd(len(v)+2)));
+ let sh1=rw(1,hd1.map((v,c)=>mk(cl(c)+'1',v,c==3?3:2)).join('')),mg1=[],r1=2;
+ groups.forEach((grp,idx)=>{
+  const a=r1,tot=rd(grp.items.reduce((s,it)=>s+(it.g?it.g.t:0),0));
+  grp.items.forEach((it,j)=>{
+   const rowN=r1++,sub=e.subj[it.si];
+   const vals=j===0?[idx+1,grp.name,nv(grp.sbd),tot,sub.ten,num(it.r.made),it.g?it.g.s1:'',it.g?it.g.s2:'',it.g?it.g.s3:'']:['','','','',sub.ten,num(it.r.made),it.g?it.g.s1:'',it.g?it.g.s2:'',it.g?it.g.s3:''];
+   vals.forEach((v,ci)=>w1[ci]=Math.max(w1[ci],rd(len(v)+2)));
+   sh1+=rw(rowN,vals.map((v,ci)=>mk(cl(ci)+rowN,v,ci==3?3:ci==1?6:5)).join(''))});
+  const b=r1-1;if(b>a)[0,1,2,3].forEach(ci=>mg1.push(`<mergeCell ref="${cl(ci)}${a}:${cl(ci)}${b}"/>`))});
+ const cols1=w1.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+`<col min="10" max="16384" width="9" hidden="1" customWidth="1"/>`;
+ const S1=H+`<worksheet xmlns="${M}"><dimension ref="A1:I${Math.max(1,r1-1)}"/><sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane xSplit="6" ySplit="1" topLeftCell="G2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols1}</cols><sheetData>${sh1}</sheetData>${mg1.length?`<mergeCells count="${mg1.length}">${mg1.join('')}</mergeCells>`:''}<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>`;
+ /* Sheet 2: Thống kê */
+ const n1=Math.max(0,...e.subj.map(s=>s.n1)),n2=Math.max(0,...e.subj.map(s=>s.n2)),n3=Math.max(0,...e.subj.map(s=>s.n3)),B=6,NC=B+n1+4*n2+n3,wd=Array(NC).fill(2);
+ const part=c=>c<B?0:c<B+n1?1:c<B+n1+4*n2?2:3,hs=[11,12,21,22],ks=[17,18,20,23];
+ const cell=(r,c,v,st)=>{wd[c]=Math.max(wd[c],len(v));return mk(cl(c)+r,v,st)};
+ const hd2=['TT','Họ và tên','Số báo danh','Môn thi','Mã đề','Câu'];
+ for(let q=1;q<=n1;q++)hd2.push(String(q));for(let q=0;q<n2;q++)for(let i=0;i<4;i++)hd2.push((q+1)+'abcd'[i]);for(let q=1;q<=n3;q++)hd2.push(String(q));
+ let sh2=rw(1,hd2.map((v,c)=>cell(1,c,v,hs[part(c)])).join('')),mg2=[],r2=2;
+ groups.forEach((grp,idx)=>{
+  const graded=grp.items.filter(it=>it.g&&e.codes[it.r.made]);if(!graded.length)return;
+  const stStart=r2;
+  graded.forEach((it,j)=>{
+   const r=it.r,g=it.g,k=e.codes[r.made],sub=e.subj[it.si],a=r2,b=r2+1;r2+=2;
+   let w='',kk='',c=B;
+   const bad=(col,v)=>cell(a,col,v,v=='X'?24:15),ok=col=>cell(a,col,'',16);
+   for(let q=0;q<n1;q++,c++){if(q<sub.n1){const t=r.p1[q];w+=g.o1[q]?ok(c):bad(c,/^[A-E]$/.test(t)?t:'X');const key=k.p1[q];kk+=cell(b,c,key&&key!='-'?key:'',ks[1])}else{w+=mk(cl(c)+a,'',16);kk+=mk(cl(c)+b,'',ks[1])}}
+   for(let q=0;q<n2;q++)for(let i=0;i<4;i++,c++){if(q<sub.n2){const t=(r.p2[q]||'')[i];w+=(g.o2[q]||[])[i]?ok(c):bad(c,ds(t)||'X');kk+=cell(b,c,ds(k.p2[q][i]),ks[2])}else{w+=mk(cl(c)+a,'',16);kk+=mk(cl(c)+b,'',ks[2])}}
+   for(let q=0;q<n3;q++,c++){if(q<sub.n3){const t=String(r.p3[q]||'');w+=g.o3[q]?ok(c):bad(c,t&&t!='*'&&!/\*|^-?,|^-$|,$/.test(t)?(/^\d+$/.test(t)?+t:t):'X');const key=String(k.p3[q]||'').trim();kk+=cell(b,c,key?(/^\d+$/.test(key)?+key:key):'',ks[3])}else{w+=mk(cl(c)+a,'',16);kk+=mk(cl(c)+b,'',ks[3])}}
+   const leadA=(j===0?cell(a,0,idx+1,13)+cell(a,1,grp.name,14)+cell(a,2,nv(grp.sbd),13):mk(cl(0)+a,'',13)+mk(cl(1)+a,'',14)+mk(cl(2)+a,'',13))+cell(a,3,sub.ten,13)+cell(a,4,num(r.made),13)+cell(a,5,'Trả lời sai',15);
+   const leadB=[0,1,2,3,4].map(i=>mk(cl(i)+b,'',17)).join('')+cell(b,5,'Đáp án',19);
+   sh2+=rw(a,leadA+w)+rw(b,leadB+kk);
+   mg2.push(`<mergeCell ref="D${a}:D${b}"/>`,`<mergeCell ref="E${a}:E${b}"/>`)});
+  const stEnd=r2-1;if(stEnd>stStart)[0,1,2].forEach(ci=>mg2.push(`<mergeCell ref="${cl(ci)}${stStart}:${cl(ci)}${stEnd}"/>`))});
+ const cols2=wd.map((w,i)=>{const x=i==0?Math.max(5,rd(w*1.05+2)):i==1?Math.max(15,rd(w+1)):i==2?Math.max(12,rd(w+1)):i==3?Math.max(10,rd(w+1)):i==4?Math.max(8,rd(w+1)):i==5?11:w<=1?2.6:rd(1.1*w+1.2);return`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`}).join('')+`<col min="${NC+1}" max="16384" width="9"/>`;
+ const S2=H+`<worksheet xmlns="${M}"><dimension ref="A1:${cl(NC-1)}${Math.max(1,r2-1)}"/><sheetViews><sheetView workbookViewId="0"><pane xSplit="6" ySplit="1" topLeftCell="G2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="14"/><cols>${cols2}</cols><sheetData>${sh2}</sheetData>${mg2.length?`<mergeCells count="${mg2.length}">${mg2.join('')}</mergeCells>`:''}<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>`;
+ const fo=(b,z,c)=>`<font>${b?'<b/>':''}<sz val="${z}"/><color rgb="${c}"/><name val="Arial"/><family val="2"/></font>`,K='FF000000',
+  fl=c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`,
+  xf=(f,fi,b,h)=>`<xf numFmtId="0" fontId="${f}" fillId="${fi}" borderId="${b}" xfId="0" applyFont="1"${fi?' applyFill="1"':''}${b?' applyBorder="1"':''}${h?' applyAlignment="1"><alignment horizontal="'+h+'" vertical="center"/></xf>':'/>'}`;
+ const XF=[[0,0,0],[3,0,0],[2,0,1,'center'],[7,0,1,'center'],[4,0,0],[4,0,1,'center'],[4,0,1,'left'],[4,0,0,'center'],[4,0,0,'left'],[7,0,0,'center'],[2,0,0],[1,0,2,'center'],[1,2,2,'center'],[3,0,3,'center'],[3,0,3,'left'],[6,0,3,'center'],[1,0,3],[3,0,4],[5,2,4,'center'],[3,3,4,'center'],[5,3,4,'center'],[1,3,2,'center'],[1,4,2,'center'],[5,4,4,'center'],[8,0,3,'center']];
+ const BRD=['<border><left/><right/><top/><bottom/><diagonal/></border>','<border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top style="thin"><color indexed="64"/></top><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border>','<border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top style="thin"><color indexed="64"/></top><bottom/><diagonal/></border>','<border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top style="double"><color indexed="64"/></top><bottom style="hair"><color indexed="64"/></bottom><diagonal/></border>','<border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top style="hair"><color indexed="64"/></top><bottom style="double"><color indexed="64"/></bottom><diagonal/></border>'];
+ const ST=H+`<styleSheet xmlns="${M}"><fonts count="9">${[fo(0,11,K),fo(1,11,K),fo(1,12,K),fo(0,11,K),fo(0,12,K),fo(0,11,'FF008000'),fo(1,11,'FFFF0000'),fo(1,12,'FFFF0000'),fo(1,11,'FFFF9900')].join('')}</fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fl('FFC1E5F5')}${fl('FFF6C6AD')}${fl('FFCAEEFB')}</fills><borders count="5">${BRD.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${XF.length}">${XF.map(x=>xf(...x)).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ return zipX({'[Content_Types].xml':H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${WS}"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${WS}"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,'_rels/.rels':H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,'xl/workbook.xml':H+`<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="${tr('Bảng điểm')}" sheetId="1" r:id="rId1"/><sheet name="${tr('Thống kê')}" sheetId="2" r:id="rId2"/></sheets></workbook>`,'xl/_rels/workbook.xml.rels':H+`<Relationships xmlns="${M}" xmlns:r="${R}"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${R}/styles" Target="styles.xml"/></Relationships>`,'xl/styles.xml':ST,'xl/worksheets/sheet1.xml':S1,'xl/worksheets/sheet2.xml':S2})}
 {const x1=$('#xe').onclick;$('#xe').onclick=async()=>{const e=ex();if(!e.subj)return x1();const rows=srt(e,{k:'sbd',d:1});if(!rows.length)return alert('Chưa có bài nào.');
+ if(isPC()){const M=new Map(),bad=[];
+  rows.forEach(t=>{const si=subOf(e,t.r.made);if(si<0)return bad.push(t.r.made||'(trống)');const sbd=String(t.r.sbd||'').trim(),key=sbd?nsb(sbd):t.r.id;
+   if(!M.has(key))M.set(key,{sbd,name:dn(e,t.r)||'',items:[]});
+   const g0=M.get(key);if(!g0.name){const nm=dn(e,t.r);if(nm)g0.name=nm}g0.items.push({...t,si})});
+  const groups=[...M.values()];if(!groups.length)return alert('Không có bài nào có mã đề thuộc các môn đã khai báo.');
+  await OUTF('Tổng hợp điểm - '+FN(e.name)+'.xlsx',xlsxMultiScore(e,groups));
+  if(bad.length)alert(`${bad.length} phiếu không đưa vào file vì mã đề không thuộc môn nào: ${bad.join(', ')}`);return}
  const M=new Map(),bad=[];rows.forEach(t=>{const{r}=t,i=subOf(e,r.made);if(i<0)return bad.push(r.made||'(trống)');const k=/^\d+$/.test(nsb(r.sbd))?nsb(r.sbd):r;if(!M.has(k))M.set(k,{r,g:[]});const q=M.get(k).g;if(!q[i]||q[i].ts<r.ts)q[i]={ts:r.ts,g:t.g}});
  const A=[['TT','Họ và tên','Số báo danh','Tổng điểm',...e.subj.flatMap(s=>[s.ten,'P1\n'+s.ten,'P2\n'+s.ten,'P3\n'+s.ten])],
   ...[...M.values()].map(({r,g},n)=>[n+1,dn(e,r),nv(r.sbd),Math.round(g.reduce((a,q)=>a+(q&&q.g?q.g.t:0),0)*100)/100,...e.subj.flatMap((s,i)=>{const q=g[i]&&g[i].g;return q?[q.t,q.s1,q.s2,q.s3]:['','','','']})])];
@@ -115,3 +178,24 @@ new MutationObserver(multiHdr).observe($('#ha'),{childList:true,subtree:true});
    hd.onclick=()=>{SEL_SUB=SEL_SUB===g.sub.ma?'':g.sub.ma;kb.querySelectorAll('.kgrp').forEach(x=>x.classList.toggle('sel',x.dataset.ma===SEL_SUB))}}
   const gr=document.createElement('div');gr.className='kgrpg';gr.append(...g.items);
   sec.append(hd,gr);kb.append(sec)})}}
+
+/* máy tính + bài nhiều môn: Xem lại tách thành khối theo từng Số báo danh, trong thẻ hiện tên môn */
+{const _vl=R.vList;R.vList=function(){_vl.apply(this,arguments);const ls=$('#ls'),e=ex();if(!ls)return;
+ ls.classList.remove('ls-multi');if(!e||!e.subj||!isPC()||QF)return;
+ const cards=[...ls.querySelectorAll(':scope>.vrc[data-id]')];if(!cards.length)return;
+ const M=new Map();
+ cards.forEach(c=>{const r=e.res.find(q=>q.id==c.dataset.id);if(!r)return;
+  const sbd=String(r.sbd||'').trim(),key=sbd?nsb(sbd):'__empty__';
+  if(!M.has(key))M.set(key,{sbd,name:dn(e,r)||'',items:[]});
+  const grp=M.get(key);if(!grp.name){const nm=dn(e,r);if(nm)grp.name=nm}
+  const si=subOf(e,r.made),subName=si>=0?e.subj[si].ten:(S.lang==='en'?'(Unassigned)':'(Chưa phân môn)');
+  const vn=c.querySelector('.vn');if(vn)vn.textContent=subName;
+  grp.items.push(c)});
+ if(!M.size)return;
+ ls.innerHTML='';ls.classList.add('ls-multi');
+ const en=S.lang==='en';
+ M.forEach(grp=>{const sec=document.createElement('div');sec.className='lsgrp';
+  const hd=document.createElement('div');hd.className='lsgrph';
+  hd.textContent=grp.sbd?`${en?'ID':'Số báo danh'}: ${grp.sbd}${grp.name?' - '+grp.name:''}`:`${en?'ID':'Số báo danh'}: ${en?'(Empty)':'(Trống)'}`;
+  const gr=document.createElement('div');gr.className='lsgrpg';gr.append(...grp.items);
+  sec.append(hd,gr);ls.append(sec)})}}

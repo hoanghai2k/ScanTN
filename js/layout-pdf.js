@@ -294,18 +294,73 @@ function pickExpType(){return new Promise(res=>{const m=$('#md');
  m.innerHTML=`<div class="mb"><h3 style="margin:0 0 4px">Xuất PDF tổng hợp</h3><div class="mu" style="margin-bottom:12px">Chọn loại phiếu muốn xuất</div><button class="btn" data-t="ds" style="margin:0 0 10px;width:100%">Phiếu đúng sai</button><button class="btn" data-t="goc" style="margin:0 0 10px;width:100%">Phiếu gốc</button><button class="btn g" id="pxt" style="margin:0;width:100%">Huỷ</button></div>`;
  m.hidden=false;const done=v=>{m.hidden=true;m.innerHTML='';m.onclick=null;res(v)};
  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>done(b.dataset.t));$('#pxt').onclick=()=>done(null);m.onclick=ev=>{if(ev.target==m)done(null)}})}
+function expPageMulti(e,r,g,im,raw,info){
+ layFor(e,r);
+ const sIdx=subOf(e,r.made),subTen=sIdx>=0?e.subj[sIdx].ten:'';
+ const cw=warns(e,r).map(w=>w.m),CWY=204,CWL=24,PT=cw.length?Math.max(208,CWY+(cw.length-1)*CWL+10):208;
+ const H=PT+(r.full?980+OFF:980),c=document.createElement('canvas');c.width=1010;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1010,H);x.fillStyle='#000';
+ const RD='#d00000',BK='#000',GN='#0a6e2a',wd=P=>P.reduce((s,q)=>s+x.measureText(q[0]).width,0),seg=(P,ax,y,al)=>{let sx=al=='c'?ax-wd(P)/2:al=='r'?ax-wd(P):ax;x.textAlign='left';P.forEach(q=>{x.fillStyle=q[1];x.fillText(q[0],sx,y);sx+=x.measureText(q[0]).width});x.fillStyle=BK};
+ if(info.isFirst){
+  x.font='bold 32px Arial';
+  const S1=[['Số báo danh: ',BK],[String(r.sbd||'—'),RD],...(rmFmt(r.room)?[[' ('+rmFmt(r.room)+')',GN]]:[])];
+  const C2=Math.max(430,20+wd(S1)+40);
+  seg(S1,20,42,'l');
+  if(info.name){const lim=990-C2;let f=32;const N=[['Họ và tên: ',BK],[info.name,BK]];while(f>14){x.font=`bold ${f}px Arial`;if(wd(N)<=lim)break;f--}seg(N,C2,42,'l')}
+  const R2=[['Tổng điểm: ',BK],[fmt(info.totalScore),RD]];
+  if(info.subjScores.length){R2.push([' - ',BK]);info.subjScores.forEach((sc,i)=>{if(i)R2.push(['    ',BK]);R2.push([sc.ten+': ',BK],[sc.g?fmt(sc.g.t):'—',RD])})}
+  let f2=28;while(f2>12){x.font=`bold ${f2}px Arial`;if(wd(R2)<=970)break;f2--}
+  seg(R2,20,86,'l')}
+ {x.font='bold 30px Arial';
+  const S3=[['Mã đề: ',BK],[String(r.made||'—'),BK],...(subTen?[[' ('+subTen+')',RD]]:[])];
+  const S4=[['Điểm: ',BK],[g?fmt(g.t):'chưa chấm',RD]];
+  let f3=30;while(f3>14){x.font=`bold ${f3}px Arial`;if(wd(S3)+wd(S4)+40<=970)break;f3--}
+  seg(S3,20,132,'l');seg(S4,Math.max(505,20+wd(S3)+40),132,'l')}
+ if(g){const T=[
+   [['P1: (',BK],[String(g.o1.filter(Boolean).length),GN],['/'+e.n1+') = ',BK],[fmt(g.s1),GN]],
+   [['P2: (',BK],...g.o2.flatMap((a,i)=>[...(i?[[' ; ',BK]]:[]),[String(a.filter(Boolean).length),GN],['/4',BK]]),[') = ',BK],[fmt(g.s2),GN]],
+   [['P3: (',BK],[String(g.o3.filter(Boolean).length),GN],['/'+e.n3+') = ',BK],[fmt(g.s3),GN]]];
+  let f=24,W,lo,hi;
+  for(;;){x.font=`bold ${f}px Arial`;W=T.map(wd);lo=20+W[0]+14;hi=990-W[2]-14-W[1];if(lo<=hi||f<=8)break;f--}
+  const x2=Math.max(lo,Math.min(hi,505-W[1]/2));seg(T[0],20,174,'l');seg(T[1],x2,174,'l');seg(T[2],990,174,'r');x.textAlign='left'}
+ if(cw.length){let fz=19;for(;;){x.font=`bold ${fz}px Arial`;if(fz<=11||cw.every(t=>x.measureText(t).width<=950-40))break;fz--}
+  const th=fz*0.9,tw=th*1.08;x.textAlign='left';
+  cw.forEach((t,i)=>{const y=CWY+i*CWL,ty=y-th*0.85,cx0=20+tw/2;
+   x.beginPath();x.moveTo(cx0,ty);x.lineTo(20+tw,ty+th);x.lineTo(20,ty+th);x.closePath();x.fillStyle='#ffc400';x.fill();x.strokeStyle='#b26a00';x.lineWidth=1.5;x.stroke();
+   x.fillStyle='#fff';x.fillRect(cx0-fz*.07,ty+th*.32,fz*.14,th*.42);x.beginPath();x.arc(cx0,ty+th*.86,fz*.085,0,7);x.fill();
+   x.font=`bold ${fz}px Arial`;x.fillStyle=RD;x.fillText(t,20+tw+8,y);x.fillStyle=BK})}
+ const p=document.createElement('canvas');
+ if(raw){const h=r.full?980+OFF:980;p.width=1010;p.height=h;const px=p.getContext('2d');if(im)px.drawImage(im,0,0);else{px.fillStyle='#888';px.fillRect(0,0,1010,h)}maPhach(px,e,r)}
+ else{p.width=1010;p.height=980;paint(p,im,e,r,g,warns(e,r));maPhach(p.getContext('2d'),e,r)}
+ x.drawImage(p,0,PT);return c}
 async function expPdf(){const e=ex(),all=srt(e,{k:'sbd',d:1});if(!all.length)return alert('Chưa có bài nào.');
  const mode=await pickExpType();if(!mode)return;
- /* bước 2: liệt kê các bài theo số báo danh để chọn (có nút chọn tất cả) */
- const ids=await pickStep('Chọn bài cần xuất','Tích chọn các bài (theo Số báo danh) muốn xuất ra PDF.',all.map(({r})=>({id:r.id,t:'Số báo danh '+(r.sbd||'—'),s:(dn(e,r)||'Chưa có họ tên')+' · Mã đề '+(r.made||'—')})),new Set(all.map(x=>x.r.id)),'Xuất PDF');
- if(!ids)return;const rows=all.filter(x=>ids.includes(x.r.id));if(!rows.length)return alert('Bạn chưa chọn bài nào để xuất.');
+ const isM=!!(e.subj&&isPC());
+ let rows=null,gMap=null;
+ if(isM){
+  gMap=new Map();
+  all.forEach(item=>{const sbd=String(item.r.sbd||'').trim(),key=sbd?nsb(sbd):'__empty__';
+   if(!gMap.has(key))gMap.set(key,{key,sbd,name:dn(e,item.r)||'',items:[]});
+   const grp=gMap.get(key);if(!grp.name){const nm=dn(e,item.r);if(nm)grp.name=nm}grp.items.push(item)});
+  const gList=[...gMap.values()];
+  const ids=await pickStep('Chọn bài cần xuất','Tích chọn các bài (theo Số báo danh) muốn xuất ra PDF.',gList.map(grp=>({id:grp.key,t:'Số báo danh '+(grp.sbd||'—'),s:(grp.name||'Chưa có họ tên')+' · Mã đề '+grp.items.map(x=>x.r.made||'—').join(', ')})),new Set(gList.map(x=>x.key)),'Xuất PDF');
+  if(!ids)return;
+  const sel=new Set(ids);rows=[];
+  gList.forEach(grp=>{if(!sel.has(grp.key))return;
+   const subjScores=grp.items.map(it=>{const si=subOf(e,it.r.made);return{ten:si>=0?e.subj[si].ten:'?',g:it.g}});
+   const totalScore=Math.round(grp.items.reduce((a,it)=>a+(it.g?it.g.t:0),0)*100)/100;
+   grp.items.forEach((it,idx)=>rows.push({...it,_info:{isFirst:idx===0,sbd:grp.sbd,name:grp.name,totalScore,subjScores}}))});
+  if(!rows.length)return alert('Bạn chưa chọn bài nào để xuất.');
+ }else{
+  /* bước 2: liệt kê các bài theo số báo danh để chọn (có nút chọn tất cả) */
+  const ids=await pickStep('Chọn bài cần xuất','Tích chọn các bài (theo Số báo danh) muốn xuất ra PDF.',all.map(({r})=>({id:r.id,t:'Số báo danh '+(r.sbd||'—'),s:(dn(e,r)||'Chưa có họ tên')+' · Mã đề '+(r.made||'—')})),new Set(all.map(x=>x.r.id)),'Xuất PDF');
+  if(!ids)return;rows=all.filter(x=>ids.includes(x.r.id));if(!rows.length)return alert('Bạn chưa chọn bài nào để xuất.')}
  try{if(!window.jspdf)await loadJs(PD)}catch(x){return alert('Chưa tải được thư viện PDF (thiếu file libs/jspdf.umd.min.js hoặc chưa có mạng).')}
  const mk=()=>new jspdf.jsPDF({unit:'mm',format:'a4'}),D={},F={};if(mode!='goc')D.ds=mk();if(mode!='ds')D.goc=mk();
  const btn=$('#xp');let n=0;
  try{
-  for(const{r,g}of rows){const pm=`Đang xuất PDF ${++n}/${rows.length}...`;btn.textContent=pm;toast(pm);await new Promise(o=>setTimeout(o,20));
+  for(const item of rows){const{r,g,_info}=item;const pm=`Đang xuất PDF ${++n}/${rows.length}...`;btn.textContent=pm;toast(pm);await new Promise(o=>setTimeout(o,20));
    const u=await idbGet(r.id),im=u&&await new Promise(o=>{const i=new Image();i.onload=()=>o(i);i.src=u});
-   for(const k in D){const c=expPage(e,r,g,im,k=='goc'),H=c.height;if(F[k])D[k].addPage();F[k]=1;const k2=Math.min(200/1010,287/H);D[k].addImage(c.toDataURL('image/jpeg',.85),'JPEG',5,5,1010*k2,H*k2)}}
+   for(const k in D){const c=_info?withSub(e,r.made,()=>expPageMulti(e,r,g,im,k=='goc',_info)):expPage(e,r,g,im,k=='goc'),H=c.height;if(F[k])D[k].addPage();F[k]=1;const k2=Math.min(200/1010,287/H);D[k].addImage(c.toDataURL('image/jpeg',.85),'JPEG',5,5,1010*k2,H*k2)}}
   if(D.ds)await OUTF(FN(e.name)+' - Đúng sai.pdf',D.ds.output('blob'));
   if(D.goc){if(D.ds)await new Promise(o=>setTimeout(o,600));await OUTF(FN(e.name)+' - Phiếu gốc.pdf',D.goc.output('blob'))}
  }finally{btn.textContent='Xuất PDF tổng hợp'}}
