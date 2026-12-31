@@ -115,10 +115,17 @@ function analyzeGray(V,w,h,mean,Z){
 
 
 /* giấy thi (phiếu mẫu) */
-let PG='tn';
+let PG='tn',SEL_PP='';
 const PMD=()=>PG=='tn'?4:3,srcLab=q=>q.srcT=='pdf'?'PDF':q.has?(q.has.wp&&q.has.wi?'PDF + Ảnh':q.has.wp?'PDF':'Ảnh'):(q.kind=='pdf'?'PDF':'Ảnh');
+const PICO={
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+};
 R.vPapers=()=>{document.querySelectorAll('#ptabs .tb').forEach(t=>t.classList.toggle('on',t.dataset.g==PG));
- const md=PMD(),all=S.papers.filter(q=>q.md==md),L=[],hd=[],card=q=>`<div class="pp" data-id="${q.id}"><div class="th"><img alt=""></div><b>${isLockP(q)?'🔒 ':''}${esc(q.name)}</b>${q.has&&!q.lay?'<div style="font-size:12px;color:var(--bad)">chưa định vị được</div>':''}</div>`;
+ const md=PMD(),all=S.papers.filter(q=>q.md==md),L=[];
+ if(SEL_PP&&!all.some(q=>q.id===SEL_PP))SEL_PP='';
+ const acts=q=>{const lk=isLockP(q);return `<div class="pp-acts"><button type="button" class="pa pa-v" data-act="view" title="Xem" aria-label="Xem">${PICO.eye}</button>${lk?'':`<button type="button" class="pa pa-e" data-act="edit" title="Sửa" aria-label="Sửa">${MIC.edit}</button>`}<button type="button" class="pa pa-x" data-act="dl" title="Tải về" aria-label="Tải về">${PICO.dl}</button>${lk?'':`<button type="button" class="pa pa-d" data-act="del" title="Xoá" aria-label="Xoá">${MIC.del}</button>`}</div>`};
+ const card=q=>`<div class="pp${SEL_PP===q.id?' sel':''}" data-id="${q.id}"><div class="th"><img alt=""></div><b>${isLockP(q)?'🔒 ':''}${esc(q.name)}</b>${q.has&&!q.lay?'<div style="font-size:12px;color:var(--bad)">chưa định vị được</div>':''}${acts(q)}</div>`;
  let h=all.length?all.map(card).join(''):'<div class="mu" style="grid-column:1/-1">Chưa có phiếu. Bấm nút + để thêm.</div>';L.push(...all);
  $('#pgrid').innerHTML=h;
  L.forEach((q,i)=>idbGet('pp_'+q.id).then(u=>{const im=document.querySelectorAll('#pgrid .pp img')[i];if(u&&im)im.src=u}))};
@@ -133,8 +140,8 @@ $('#grst').onclick=async()=>{if(LICTRIAL())return alert(LKM());const sn=await id
  for(const [k,v] of Object.entries(sn.data))await idbSet(k,v);
  S.papers=JSON.parse(JSON.stringify(sn.papers));S.papers.forEach(q=>{delete q.grp});save();
  await new Promise(r=>setTimeout(r,300));await ensureFixed();R.vPapers();msg2('Đã khôi phục.')};
-$('#ptabs').onclick=ev=>{const t=ev.target.closest('.tb');if(!t)return;PG=t.dataset.g;R.vPapers()};
-async function delPaper(q){if(isLockP(q)){alert(LKM());return false}if(!(await appConfirm('Xoá phiếu này?')))return false;S.exams.forEach(e=>{if(e.type==q.id)e.type=''});delPaperData(q.id);S.papers=S.papers.filter(x=>x!==q);save();R.vPapers();return true}
+$('#ptabs').onclick=ev=>{const t=ev.target.closest('.tb');if(!t)return;PG=t.dataset.g;SEL_PP='';R.vPapers()};
+async function delPaper(q){if(isLockP(q)){alert(LKM());return false}if(!(await appConfirm('Xoá phiếu này?')))return false;S.exams.forEach(e=>{if(e.type==q.id)e.type=''});delPaperData(q.id);S.papers=S.papers.filter(x=>x!==q);if(SEL_PP===q.id)SEL_PP='';save();R.vPapers();return true}
 async function viewPaper(q){let u=null;try{const t=await idbGet('pf_'+q.id+'_wi');if(t)u=JSON.parse(t).d}catch(x){}if(!u)u=await idbGet('pp_'+q.id);
  if(!u)return alert('Phiếu này chưa có ảnh để xem.');
  const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center';
@@ -151,7 +158,7 @@ function paperMenu(q){const m=$('#md'),cl=()=>{m.hidden=true;m.innerHTML=''},bs=
  $('#pm_v').onclick=()=>viewPaper(q);
  $('#pm_x').onclick=()=>dlPaper(q);
  $('#pm_l').onclick=async()=>{await plkToggle(q);paperMenu(q)}}
-$('#vPapers').onclick=ev=>{const pp=ev.target.closest('.pp');if(pp){const q=S.papers.find(q=>q.id==pp.dataset.id);if(q)paperMenu(q)}};
+$('#vPapers').onclick=ev=>{const bt=ev.target.closest('.pa');if(bt){ev.stopPropagation();const pp=bt.closest('.pp');if(!pp)return;const q=S.papers.find(x=>x.id==pp.dataset.id);if(!q)return;const a=bt.dataset.act;if(a=='view')viewPaper(q);else if(a=='edit')paperForm(q);else if(a=='dl')dlPaper(q);else if(a=='del')delPaper(q);return}const pp=ev.target.closest('.pp');if(pp){const id=pp.dataset.id;SEL_PP=SEL_PP===id?'':id;document.querySelectorAll('#pgrid .pp').forEach(x=>x.classList.toggle('sel',x.dataset.id===SEL_PP));return}};
 const PJ='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 async function pdfReady(){if(!window.pdfjsLib)await loadJs(PJ);const G=pdfjsLib.GlobalWorkerOptions;
  if(G.workerSrc)return;
@@ -202,11 +209,10 @@ const chkZones=o=>{if(!o||!Array.isArray(o.zones)||!o.zones.length)return'File .
  return o.zones.some(z=>z.type=='choices')?'':'File .json chưa có vùng Phần I (type "choices").'};
 function paperForm(q){if(LICTRIAL())return alert(LKM());if(isLockP(q))return alert(LKM());const m=$('#md'),ed=!!q;let J=null,W=null;
  const pick=(id,lab,acc,st)=>`<label class="f">${lab}</label><label class="btn g" style="margin:0;font-size:14px;padding:10px">📂 Chọn file<input type="file" id="${id}" accept="${acc}"></label><div class="mu" id="${id}s" style="word-break:break-all">${st}</div><div class="er" id="${id}e" style="font-size:13px"></div>`;
- m.innerHTML=`<div class="mb"${ed?' style="width:min(980px,100%);max-height:94vh"':''}><h3 style="margin:0 0 8px">${ed?'Sửa phiếu mẫu':'Thêm phiếu mới'}</h3>${ed?'<div id="pfw" title="Chạm để phóng to / thu nhỏ"><img id="pfi" alt=""></div>':''}
+ m.innerHTML=`<div class="mb"><h3 style="margin:0 0 8px">${ed?'Sửa phiếu mẫu':'Thêm phiếu mới'}</h3>
   <label class="f">Tên phiếu <span class="er">*</span></label><input id="pfn" value="${esc(ed?q.name:'')}"><div class="er" id="pfe_n" style="font-size:13px"></div>
   ${pick('pfj',ed?'Nhập phiếu mới (.json)':'Nhập phiếu mẫu (.json) <span class="er">*</span>','.json,application/json',ed?(q.hasJ?'Đang dùng: file .json':'Chưa có file .json (đang dùng phiếu trắng đã nhập trước đây)'):'')}
   <div class="row" style="margin-top:14px"><button class="btn g" id="pfc" style="margin:0">Huỷ</button><button class="btn" id="pfo" style="margin:0">Lưu</button></div></div>`;m.hidden=false;
- if(ed){idbGet('pp_'+q.id).then(u=>{const im=$('#pfi');if(u&&im)im.src=u});$('#pfw').onclick=()=>$('#pfw').classList.toggle('z')}
  const cl=()=>{m.hidden=true;m.innerHTML=''};$('#pfc').onclick=cl;m.onclick=ev=>{if(ev.target==m)cl()};
  $('#pfj').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text()),e=chkZones(o);if(e){J=null;$('#pfje').textContent=e;return}J={n:f.name,o};const T=o.template;$('#pfje').textContent=!ed&&!(T&&T.dataUrl)?'File .json này chưa có phiếu trắng (template.dataUrl). Hãy xuất lại từ layout-builder bản có kèm phiếu trắng.':'';$('#pfjs').textContent='📄 '+f.name+' ('+o.zones.length+' vùng'+(T&&T.dataUrl?', có phiếu trắng':'')+')'}catch(x){J=null;$('#pfje').textContent='Không đọc được file .json này.'}};
@@ -285,7 +291,7 @@ function expPage(e,r,g,im,raw){
  x.drawImage(p,0,PT);return c}
 /* bước 1: chọn loại phiếu xuất */
 function pickExpType(){return new Promise(res=>{const m=$('#md');
- m.innerHTML=`<div class="mb"><h3 style="margin:0 0 4px">Xuất PDF tổng hợp</h3><div class="mu" style="margin-bottom:12px">Chọn loại phiếu muốn xuất</div><button class="btn" data-t="ds" style="margin:0 0 10px;width:100%">Phiếu đúng sai</button><button class="btn" data-t="goc" style="margin:0 0 10px;width:100%">Phiếu gốc</button><button class="btn" data-t="both" style="margin:0 0 10px;width:100%">Cả 2 phiếu</button><button class="btn g" id="pxt" style="margin:0;width:100%">Huỷ</button></div>`;
+ m.innerHTML=`<div class="mb"><h3 style="margin:0 0 4px">Xuất PDF tổng hợp</h3><div class="mu" style="margin-bottom:12px">Chọn loại phiếu muốn xuất</div><button class="btn" data-t="ds" style="margin:0 0 10px;width:100%">Phiếu đúng sai</button><button class="btn" data-t="goc" style="margin:0 0 10px;width:100%">Phiếu gốc</button><button class="btn g" id="pxt" style="margin:0;width:100%">Huỷ</button></div>`;
  m.hidden=false;const done=v=>{m.hidden=true;m.innerHTML='';m.onclick=null;res(v)};
  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>done(b.dataset.t));$('#pxt').onclick=()=>done(null);m.onclick=ev=>{if(ev.target==m)done(null)}})}
 async function expPdf(){const e=ex(),all=srt(e,{k:'sbd',d:1});if(!all.length)return alert('Chưa có bài nào.');

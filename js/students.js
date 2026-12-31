@@ -52,7 +52,7 @@ function sgOpenAll(inp,kind){const e=S.cur&&ex(),c=e&&e.cls&&cls(e.cls),b=$('#sg
  w.appendChild(btn)});
 R.vClass=()=>{const c=cls(CC);document.querySelectorAll('#tabs .tb').forEach(t=>t.classList.toggle('on',t.dataset.t==CT));setFab(CT=='s'?null:()=>{EDIT=null;NC=CC;go('vNew')},'Tạo bài mới cho lớp này');
  if(CT=='e'){const A=S.exams.filter(e=>e.cls==c.id),L=clsExSorted(A);
-  $('#ct').innerHTML=(L.length?L.map(e=>`<div class="pc" data-id="${e.id}"><div><div class="pn">${exLab(e)}</div><div class="ps">Ngày ${edate(e)}</div></div><div><div class="pl">Bài đã chấm</div><div class="pv">${e.res.length}</div></div></div>`).join(''):A.length?'<p class="mu">Không tìm thấy bài kiểm tra phù hợp.</p>':'<p class="mu">Lớp này chưa có bài kiểm tra. Khi tạo bài mới, chọn lớp này ở ô Lớp.</p>')}
+  $('#ct').innerHTML=(L.length?L.map(e=>`<div class="pc pc-ex" data-id="${e.id}"><div style="min-width:0;flex:1"><div class="pn">${exLab(e)}</div><div class="ps">Ngày ${edate(e)}</div></div><div style="text-align:right;flex:none"><div class="pl">Bài đã chấm</div><div class="pv">${e.res.length}</div></div><button type="button" class="ea-bt ea-dl" data-act="del" title="Xoá bài kiểm tra">${MIC.del}</button></div>`).join(''):A.length?'<p class="mu">Không tìm thấy bài kiểm tra phù hợp.</p>':'<p class="mu">Lớp này chưa có bài kiểm tra. Khi tạo bài mới, chọn lớp này ở ô Lớp.</p>')}
  else{sortStu(c);$('#ct').innerHTML=(c.students.length?c.students.map(s=>`<div class="pc" data-sid="${s.id}"><div><div class="pn">${esc(s.name)}</div><div class="ps">${esc(c.name)}${s.room&&rmFmt(s.room)?' · '+esc(rmFmt(s.room)):''}</div></div><div><div class="pl">Số báo danh</div><div class="pv">${esc(s.sbd)||'—'}</div></div></div>`).join(''):'<p class="mu">Chưa có học sinh. Bấm dấu + trên thanh menu để nhập file Excel, nhập ảnh QrCode hoặc thêm thủ công.</p>')}};
 $('#tabs').onclick=ev=>{const t=ev.target.closest('.tb');if(!t)return;CT=t.dataset.t;R.vClass();hdrSync('vClass')};
 function stuForm(c,s){modal(s?'Sửa học sinh':'Thêm học sinh',[{l:'Họ và tên',v:s?s.name:''},{l:'Số báo danh',v:s?s.sbd:'',m:'numeric'},{l:'Phòng thi (không bắt buộc)',v:s&&s.room?s.room:''}],([n,b,rm])=>{
@@ -60,7 +60,8 @@ function stuForm(c,s){modal(s?'Sửa học sinh':'Thêm học sinh',[{l:'Họ v�
  if(b&&c.students.some(x=>x!==s&&nsb(x.sbd)==nsb(b))){alert(`Đã tồn tại Số báo danh ${b}. Đề nghị nhập Số báo danh khác!`);const f=$('#mf1');f.value='';f.focus();return false}
  if(s){s.name=n;s.sbd=b;if(rm)s.room=rm;else delete s.room}else{const ns={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,sbd:b};if(rm)ns.room=rm;c.students.push(ns)}save();R.vClass()},
  s?()=>{c.students=c.students.filter(x=>x!==s);save();R.vClass()}:null)}
-$('#ct').onclick=ev=>{const c=cls(CC),pc=ev.target.closest('.pc');
+$('#ct').onclick=async ev=>{const c=cls(CC),pc=ev.target.closest('.pc');
+ const dl=ev.target.closest('.ea-dl');if(dl&&pc&&pc.dataset.id){ev.stopPropagation();const ex0=S.exams.find(x=>x.id==pc.dataset.id);if(!ex0)return;if(await appConfirm('Xoá bài kiểm tra "'+ex0.name+'" và kết quả chấm?\nThao tác này không thể hoàn tác.')){ex0.res.forEach(r=>idbDel(r.id));if(S.cur==ex0.id)S.cur=null;S.exams=S.exams.filter(x=>x.id!=ex0.id);save();R.vClass()}return}
  if(ev.target.closest('#xcls'))return expClass();
  if(pc&&pc.dataset.id){S.cur=pc.dataset.id;MB='vClass';return go('vMenu')}
  if(pc&&pc.dataset.sid)stuForm(c,c.students.find(x=>x.id==pc.dataset.sid))};
@@ -92,7 +93,7 @@ async function impStudents(f,all){const cur=all?null:cls(CC);
 let KC=null;
 const tg=(p,q,i,f)=>`<button class="tg f${f}" data-p="${p}" data-q="${q}" data-i="${i}">${f=='1'?'✓':f=='2'?'✗':''}</button>`;
 R.vKey=()=>{const e=ex();if(!e)return;const ks=Object.keys(e.codes);
- $('#kb').innerHTML=ks.length?ks.map(k=>`<div class="kc" data-k="${esc(k)}"><span>Mã đề</span><span>${esc(k)}</span></div>`).join(''):'<p class="mu" style="text-align:center;margin-top:30px">Chưa có mã đề nào. Bấm dấu + ở góc trên để thêm.</p>'};
+ $('#kb').innerHTML=ks.length?ks.map(k=>`<div class="kc" data-k="${esc(k)}"><div class="kc-txt"><span>Mã đề</span><span>${esc(k)}</span></div><button type="button" class="ea-bt ea-dl" data-act="del" title="Xóa" aria-label="Xóa">${MIC.del}</button></div>`).join(''):'<p class="mu" style="text-align:center;margin-top:30px">Chưa có mã đề nào. Bấm dấu + ở góc trên để thêm.</p>'};
 
 /* chấm điểm */
 const nz=s=>(s||'').replace(/\./g,',').replace(/\s/g,'');

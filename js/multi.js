@@ -85,3 +85,33 @@ new MutationObserver(multiHdr).observe($('#ha'),{childList:true,subtree:true});
  const parts=[];for(let el=H5.nextElementSibling;el;el=el.nextElementSibling){if(el.classList.contains('sp'))parts.push([el]);else if(el.querySelector('#fmp')||el===MB5)break;else if(parts.length)parts[parts.length-1].push(el)}
  if(parts.length==3){parts.forEach((p,i)=>{if(i!=1)p.forEach(x=>x.classList.contains('g2')&&x.classList.add('v'))});box('cols3',parts)}
  box('row2',[[$('#lp').previousElementSibling,$('#lp')],[$('#nd').previousElementSibling,$('#nd')]])}
+
+/* máy tính + bài nhiều môn: tách mã đề theo từng môn thành khối riêng */
+{let SEL_SUB='';const _vk=R.vKey;R.vKey=function(){_vk.apply(this,arguments);const kb=$('#kb'),e=ex();if(!kb)return;
+ kb.classList.remove('kb-multi');if(!e||!e.subj||!isPC())return;
+ const cards=[...kb.querySelectorAll(':scope>.kc[data-k]')];if(!cards.length)return;
+ const goc=cards.filter(c=>c.dataset.k==='__goc'),reg=cards.filter(c=>c.dataset.k!=='__goc');if(!reg.length)return;
+ const groups=e.subj.map(s=>({title:s.ten,sub:s,items:[]})),other=[];
+ reg.forEach(c=>{const i=subOf(e,c.dataset.k);if(i>=0&&groups[i])groups[i].items.push(c);else other.push(c)});
+ if(other.length)groups.push({title:S.lang==='en'?'Unassigned':'Chưa phân môn',sub:null,items:other});
+ const active=groups.filter(g=>g.items.length);if(!active.length)return;
+ if(SEL_SUB&&!active.some(g=>g.sub&&g.sub.ma===SEL_SUB))SEL_SUB='';
+ kb.innerHTML='';kb.classList.add('kb-multi');
+ if(goc.length){const gw=document.createElement('div');gw.className='kgrpg';gw.append(...goc);kb.append(gw)}
+ active.forEach(g=>{const sec=document.createElement('div');
+  sec.className='kgrp'+(g.sub&&SEL_SUB===g.sub.ma?' sel':'');
+  if(g.sub)sec.dataset.ma=g.sub.ma;
+  const hd=document.createElement('div');hd.className='kgrph';
+  const en=S.lang==='en',unit=en?(g.items.length===1?'exam code':'exam codes'):'mã đề',qU=en?'Q':'câu';
+  const detail=g.sub?`: P1 - ${g.sub.n1} ${qU} ; P2 - ${g.sub.n2} ${qU} ; P3 - ${g.sub.n3} ${qU}`:'';
+  const tit=document.createElement('span');tit.className='kgrpt';
+  tit.textContent=`${g.title} (${g.items.length} ${unit})${detail}`;
+  hd.append(tit);
+  if(g.sub){
+   const ab=document.createElement('button');ab.type='button';ab.className='kgrp-add';
+   ab.textContent=en?'Manual entry':'Nhập thủ công';
+   ab.onclick=ev=>{ev.stopPropagation();if(LOCK())return;openKE(null,g.sub.ma)};
+   hd.append(ab);
+   hd.onclick=()=>{SEL_SUB=SEL_SUB===g.sub.ma?'':g.sub.ma;kb.querySelectorAll('.kgrp').forEach(x=>x.classList.toggle('sel',x.dataset.ma===SEL_SUB))}}
+  const gr=document.createElement('div');gr.className='kgrpg';gr.append(...g.items);
+  sec.append(hd,gr);kb.append(sec)})}}
