@@ -61,15 +61,26 @@ $('#fc').onchange=async ev=>{const fs=[...ev.target.files];ev.target.value='';co
  if(fs.length==1&&/^image/.test(fs[0].type)){try{const bm=await createImageBitmap(fs[0]),k=frameOK(bm);if(bm.close)bm.close();if(!k.ok&&!(await appConfirm('⚠ '+k.why+'\nVẫn chấm ảnh này? (Bấm Hủy để chụp lại)')))return}catch(e){}}
  cb(fs)};
 /* camera: điện thoại mở app chụp ảnh của máy, máy tính mở camera trực tiếp */
-const closeCam=()=>{clearInterval(window.LIVE);{const lv=$('#camlv');if(lv){lv.textContent='';lv.hidden=true}}if(CAMS){CAMS.getTracks().forEach(t=>t.stop());CAMS=null}$('#camv').srcObject=null;$('#camov').hidden=true;{const t=$('#camtop');if(t)t.hidden=true}{const g=$('#camg');g&&g.classList.remove('ok')}try{if(view=='vMenu'&&R.vMenu)R.vMenu()}catch(x){}};
+const closeCam=()=>{clearInterval(window.LIVE);camWakeDrop();_camTorch=false;{const fl=$('#camfl');if(fl)fl.classList.remove('on')}{const lv=$('#camlv');if(lv){lv.textContent='';lv.hidden=true}}if(CAMS){CAMS.getTracks().forEach(t=>t.stop());CAMS=null}$('#camv').srcObject=null;$('#camov').hidden=true;{const t=$('#camtop');if(t)t.hidden=true}{const g=$('#camg');g&&g.classList.remove('ok')}try{if(view=='vMenu'&&R.vMenu)R.vMenu()}catch(x){}};
 async function camera(cb){CAMCB=cb;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return $('#fc').click();
- try{CAMS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:2560},height:{ideal:1920}}});$('#camv').srcObject=CAMS;camFocus(0);$('#camov').hidden=false;camLive()}catch(x){$('#fc').click()}}
+ try{CAMS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:2560},height:{ideal:1920}}});$('#camv').srcObject=CAMS;camFocus(0);camWakeLock();camToolsInit();$('#camov').hidden=false;camLive()}catch(x){$('#fc').click()}}
 
 /* camsnap: xem khối v4 bên dưới */
 
 
-/* ===== LẤY NÉT & CHỌN KHUNG NÉT NHẤT (khắc phục mờ khi quét) ===== */
+/* ===== LẤY NÉT, GIỮ SÁNG MÀN HÌNH, ĐÈN FLASH & ĐỔI CAMERA (tham khảo HKN) ===== */
+let _camWL=null,_camTorch=false,_camDevs=[],_camDevI=0;
+async function camWakeLock(){try{if(!_camWL&&navigator.wakeLock&&navigator.wakeLock.request)_camWL=await navigator.wakeLock.request('screen')}catch(e){}}
+function camWakeDrop(){try{if(_camWL){_camWL.release();_camWL=null}}catch(e){}}
+async function camToolsInit(){
+ const t=camTrack(),fl=$('#camfl'),sw=$('#camsw');_camTorch=false;
+ if(fl){fl.classList.remove('on');try{const cp=t&&t.getCapabilities?t.getCapabilities():{};fl.hidden=!cp.torch}catch(e){fl.hidden=true}}
+ if(sw){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput');_camDevs=ds.map(d=>d.deviceId);const cur=t&&t.getSettings?t.getSettings().deviceId:'';const idx=_camDevs.indexOf(cur);if(idx>=0)_camDevI=idx;sw.hidden=_camDevs.length<2}catch(e){sw.hidden=true}}
+}
+const _camFl=$('#camfl');if(_camFl)_camFl.onclick=async()=>{const t=camTrack();if(!t)return;try{_camTorch=!_camTorch;await t.applyConstraints({advanced:[{torch:_camTorch}]});_camFl.classList.toggle('on',_camTorch)}catch(e){_camTorch=false;_camFl.classList.remove('on')}};
+const _camSw=$('#camsw');if(_camSw)_camSw.onclick=async()=>{if(_camDevs.length<2)return;_camDevI=(_camDevI+1)%_camDevs.length;const id=_camDevs[_camDevI];
+ try{const ns=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1440}}});if(CAMS)CAMS.getTracks().forEach(x=>x.stop());CAMS=ns;$('#camv').srcObject=ns;camFocus(0);camToolsInit()}catch(e){}};
 const camTrack=()=>CAMS&&CAMS.getVideoTracks()[0];
 /* single=1: ép lấy nét lại 1 lần (chạm màn hình), xong tự về lấy nét liên tục */
 async function camFocus(single){const t=camTrack();if(!t)return;try{const cp=t.getCapabilities?t.getCapabilities():{},fm=cp.focusMode||[];
@@ -89,18 +100,21 @@ async function sharpest(v,max=4,tmo=700){let best=null,alt=null,bs=-1,n=0;const 
   const s=sharp(c);n++;if(s>bs){bs=s;alt=best;best=c}SHREF=Math.max(SHREF*.97,s);if(bs>=SHREF*.85)break;await new Promise(r=>setTimeout(r,90))}
  return best}
 
-/* ===== KIỂM TRA KHUNG TRƯỚC KHI CHẤM: đủ 4 góc, không nghiêng/xiên, đủ gần/xa ===== */
-const DIST_MIN=.5,DIST_MAX=.93;
-function frameOK(src){try{const vw=src.videoWidth||src.width,vh=src.videoHeight||src.height,W=Math.min(540,vw),s=frameOK.c||(frameOK.c=document.createElement('canvas'));s.width=W;s.height=Math.round(vh*W/vw);s.getContext('2d').drawImage(src,0,0,s.width,s.height);
- const m=prep(s,true).mk;window.LASTM=m?{pts:m,W:W,H:s.height}:null;if(!m)return{ok:false,why:'chưa thấy đủ 4 ô vuông đen ở 4 góc phiếu'};
+/* ===== KIỂM TRA KHUNG 5 LỚP (tham khảo HKN): đủ 4 góc, không sát mép, không nghiêng (<=9.5°), đủ gần/xa, đúng tỉ lệ ===== */
+const DIST_MIN=.48,DIST_MAX=.94;
+function frameOK(src){try{const vw=src.videoWidth||src.width,vh=src.videoHeight||src.height,W=Math.min(540,vw),H=Math.round(vh*W/vw),s=frameOK.c||(frameOK.c=document.createElement('canvas'));s.width=W;s.height=H;s.getContext('2d').drawImage(src,0,0,W,H);
+ const m=prep(s,true).mk;window.LASTM=m?{pts:m,W,H}:null;if(!m)return{ok:false,why:'chưa thấy đủ 4 ô vuông đen ở 4 góc phiếu'};
+ if(m.some(p=>p[0]<W*.012||p[0]>W*.988||p[1]<H*.012||p[1]>H*.988))return{ok:false,why:'phiếu sát mép — đưa trọn 4 góc vào trong khung'};
  const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),T=d(m[0],m[1]),B=d(m[2],m[3]),Lf=d(m[0],m[2]),Rt=d(m[1],m[3]);
- if(Math.min(T,B)/Math.max(T,B)<.86||Math.min(Lf,Rt)/Math.max(Lf,Rt)<.86)return{ok:false,why:'phiếu bị nghiêng/chụp xiên — giữ máy song song với mặt phiếu'};
+ const tilt=(Math.atan2(m[1][1]-m[0][1],m[1][0]-m[0][0])+Math.atan2(m[3][1]-m[2][1],m[3][0]-m[2][0]))*28.64789;
+ if(Math.abs(tilt)>9.5)return{ok:false,why:'phiếu đang nghiêng ('+Math.abs(tilt).toFixed(1)+'°) — giữ thẳng song song mặt giấy'};
+ if(Math.min(T,B)/Math.max(T,B)<.85||Math.min(Lf,Rt)/Math.max(Lf,Rt)<.85)return{ok:false,why:'phiếu bị chụp xiên — giữ máy song song với mặt phiếu'};
  const wf=(T+B)/2/W;if(wf<DIST_MIN)return{ok:false,why:'đưa điện thoại lại gần hơn một chút (phiếu còn nhỏ)'};if(wf>DIST_MAX)return{ok:false,why:'lùi điện thoại ra xa một chút (phiếu quá sát mép khung)'};
  let okA=true;try{const ar=(Lf+Rt)/(T+B),rt=A=>d(A[2],A[0])/d(A[1],A[0]),cand=[];
   if(FORCE=='cut')cand.push(rt(MK));else if(FORCE=='full')cand.push(rt(MKF));else{cand.push(rt(MK));cand.push(rt(MKF))}
-  okA=cand.some(r=>r>0&&Math.abs(ar/r-1)<.14)}catch(e){}
+  okA=cand.some(r=>r>0&&Math.abs(ar/r-1)<.16)}catch(e){}
  if(!okA)return{ok:false,why:'chưa thấy trọn phiếu (thiếu góc phiếu) — lùi máy ra xa hơn'};
- return{ok:true}}catch(e){return{ok:true}}}
+ return{ok:true,pts:m,W,H,tilt}}catch(e){return{ok:true}}}
 /* hiện tình trạng khung ngay trên màn hình camera để căn chỉnh */
 function camLive(){clearInterval(window.LIVE);const lv=$('#camlv');lv.hidden=false;
  window.LIVE=setInterval(()=>{const v=$('#camv');if(!CAMS||!v.videoWidth||AUTO)return;

@@ -114,29 +114,37 @@ function autoBegin(){if(AUTO)return;const e=ex();if(!e)return;const on=!!(S.sb&&
   if(on&&!S.sb.code){camMsg('Chưa chọn mã đề để quét. Hãy chọn mã đề ở ô dưới màn hình hoặc chọn “Tất cả”.',1);return}
  const sec=S.autoSec||0;
  audioInit();ALQ=[];ALHOLD=false;CAMCB=null;
- const a=AUTO={n:0,okn:0,q:Promise.resolve(),start:e.res.length,end:false,busy:0,armed:true,stable:0,lastT:0,sec,last:'',t:null};AUTOUI();
+ const a=AUTO={n:0,okn:0,q:Promise.resolve(),start:e.res.length,end:false,busy:0,armed:true,stable:0,lastT:0,openAt:Date.now(),prevPts:null,sec,last:'',t:null};AUTOUI();
+ const REQ_ST=sec?2:3;
  const mode=sec?'Chấm liên tục (mỗi '+secLab(sec)+')':'Chấm từng bài';
  const st=()=>{camSbRender();const on=camMode(ex())=='code';camMsg(`⚡ ${mode} · ${on?'Mã đề '+S.sb.code:(curRoom()?'Phòng '+curRoom():'Tất cả')} · ${sec?`đã chụp và lưu ${a.n} phiếu (sẽ chấm khi mở Xem lại)`:'tự chụp khi đủ 4 góc, chấm ngay 1 phiếu'}`+(a.last?'\n'+a.last:''))};st();
  const lv=$('#camlv');if(lv)lv.hidden=false;
- const tick=async()=>{const v=$('#camv');if(a.busy||a.hold||AUTO!==a||a.end||!v.videoWidth)return;
-  {const e2=ex();if(e2&&camMode(e2)=='room'&&!curRoom()){camMsg('🏫 Danh sách lớp chưa có số phòng. Hãy nhập số phòng cho lớp hoặc chọn “Tất cả”.',1);a.stable=0;return}}
+ const tick=async()=>{const v=$('#camv');if(a.busy||a.hold||AUTO!==a||a.end)return;
+  if(v&&v.paused&&CAMS){try{v.play().catch(()=>{})}catch(x){}}
+  if(!v||!v.videoWidth)return;
+  {const e2=ex();if(e2&&camMode(e2)=='room'&&!curRoom()){camMsg('🏫 Danh sách lớp chưa có số phòng. Hãy nhập số phòng cho lớp hoặc chọn “Tất cả”.',1);a.stable=0;a.prevPts=null;return}}
   const k=frameOK(v);window.LASTOK=k.ok;
   let sh=0,msg=k.ok?'✅ Đủ 4 góc, đúng tư thế':'⚠ '+k.why,col=k.ok?'#6f6':'#fa0';
   if(k.ok){sh=sharp(v);SHREF=Math.max(SHREF*.97,sh);if(SHREF>0&&sh<SHREF*.6){msg='📷 Ảnh còn mờ: giữ yên máy hoặc chạm vào màn hình để lấy nét';col='#fa0'}}
-  if(lv){lv.textContent=msg;lv.style.color=col}
   camGuide();
-  if(!k.ok){a.stable=0;if(!sec)a.armed=true;camMsg('🔍 Đưa phiếu vào khung để nhận diện'+(a.last?'\n'+a.last:''));return}
-  if(sec){if(Date.now()-a.lastT<sec*1000)return}
-  else if(!a.armed)return;
-  if(SHREF>0&&sh<SHREF*.6){a.stable=0;return}
-  if(++a.stable<2)return;
+  if(!k.ok){a.stable=0;a.prevPts=null;if(!sec)a.armed=true;if(lv){lv.textContent=msg;lv.style.color=col}camMsg('🔍 Đưa phiếu vào khung để nhận diện'+(a.last?'\n'+a.last:''));return}
+  if(sec){if(Date.now()-a.lastT<sec*1000){if(lv){lv.textContent=msg;lv.style.color=col}return}}
+  else if(!a.armed){if(lv){lv.textContent=msg;lv.style.color=col}return}
+  if(SHREF>0&&sh<SHREF*.6){a.stable=0;a.prevPts=null;if(lv){lv.textContent=msg;lv.style.color=col}return}
+  const warmed=(Date.now()-a.openAt)>=700;
+  let steady=true;
+  if(k.pts&&a.prevPts){let md=0;for(let i=0;i<4;i++){const dd=Math.hypot(k.pts[i][0]-a.prevPts[i][0],k.pts[i][1]-a.prevPts[i][1]);if(dd>md)md=dd}steady=md<=18}
+  a.prevPts=k.pts?k.pts.map(p=>[p[0],p[1]]):null;
+  if(warmed&&steady)a.stable++;else a.stable=warmed?1:0;
+  if(a.stable<REQ_ST){if(lv){lv.textContent=`✓ Đạt chuẩn nét! Giữ yên (${a.stable}/${REQ_ST})...`;lv.style.color='#6f6'}return}
+  if(lv){lv.textContent='✓ Đã khoá 4/4 góc — Đang chụp & chấm!';lv.style.color='#6f6'}
   a.busy=1;let c=null;
   if(SHREF>0&&sh<SHREF*.85){await camFocus(1);if(AUTO!==a||a.end){a.busy=0;return}c=await sharpest(v,3,450)}
-  else{const vw=v.videoWidth,vh=v.videoHeight,kk=Math.min(1,1400/Math.max(vw,vh));c=document.createElement('canvas');c.width=vw*kk|0;c.height=vh*kk|0;c.getContext('2d').drawImage(v,0,0,c.width,c.height)}
+  else{const vw=v.videoWidth,vh=v.videoHeight,kk=Math.min(1,1680/Math.max(vw,vh));c=document.createElement('canvas');c.width=vw*kk|0;c.height=vh*kk|0;c.getContext('2d').drawImage(v,0,0,c.width,c.height)}
   a.busy=0;
   if(AUTO!==a||a.end||!c)return;
-  if(!frameOK(c).ok){a.stable=0;return}
-  shutter();a.n++;a.lastT=Date.now();if(!sec)a.armed=false;a.stable=0;st();
+  if(!frameOK(c).ok){a.stable=0;a.prevPts=null;return}
+  shutter();a.n++;a.lastT=Date.now();if(!sec)a.armed=false;a.stable=0;a.prevPts=null;st();
   if(!sec){a.hold=true;camOne(a,c);return}
   a.q=a.q.then(()=>new Promise(r=>c.toBlob(r,'image/jpeg',.92))).then(async b=>{if(b)await pendAdd(b);if(AUTO===a)st()})};
- a.t=setInterval(tick,150)}
+ a.t=setInterval(tick,130)}

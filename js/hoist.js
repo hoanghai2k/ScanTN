@@ -26,10 +26,16 @@ function proc(c,pre){
  const Tm=full?MKF:MK,Hm=refineH(homog(Tm,mk),Tm,mk,TK&&markers(V,w,h,Math.min(CORNP().tm,CORNP().fm*180),1,SMK)),off=full?OFF:0,H=980+off,h0=Hm[0],h1=Hm[1],h2=Hm[2],h3=Hm[3],h4=Hm[4],h5=Hm[5],h6=Hm[6],h7=Hm[7];
  const base=document.createElement('canvas');base.width=1010;base.height=H;
  const bx=base.getContext('2d'),id=bx.createImageData(1010,H),data=id.data,BG=new Uint8Array(1010*H);
+ const ww1=w-1,hh1=h-1;
  for(let y=0;y<H;y++){const yy=y-off,rowU=h1*yy+h2,rowV=h4*yy+h5,rowD=h7*yy+1,rBi=y*1010,rO=rBi*4;
   for(let x=0;x<1010;x++){const o=rO+x*4,bi=rBi+x;
-   if(x>=7){const d=h6*x+rowD,ui=Math.round((h0*x+rowU)/d),vi=Math.round((h3*x+rowV)/d);
-    if(ui>=0&&vi>=0&&ui<w&&vi<h){const p=(vi*w+ui)*4,r=pix[p],g=pix[p+1],b=pix[p+2];data[o]=r;data[o+1]=g;data[o+2]=b;data[o+3]=255;BG[bi]=(77*r+150*g+29*b)>>8;continue}}
+   if(x>=7){const d=h6*x+rowD,sx=(h0*x+rowU)/d,sy=(h3*x+rowV)/d;
+    if(sx>=0&&sy>=0&&sx<ww1&&sy<hh1){const x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,fx1=1-fx,fy1=1-fy,w00=fx1*fy1,w10=fx*fy1,w01=fx1*fy,w11=fx*fy;
+     const i00=(y0*w+x0)*4,i10=i00+4,i01=i00+w*4,i11=i01+4;
+     const r=pix[i00]*w00+pix[i10]*w10+pix[i01]*w01+pix[i11]*w11;
+     const g=pix[i00+1]*w00+pix[i10+1]*w10+pix[i01+1]*w01+pix[i11+1]*w11;
+     const b=pix[i00+2]*w00+pix[i10+2]*w10+pix[i01+2]*w01+pix[i11+2]*w11;
+     data[o]=r;data[o+1]=g;data[o+2]=b;data[o+3]=255;BG[bi]=(.299*r+.587*g+.114*b)|0;continue}}
    data[o]=255;data[o+1]=255;data[o+2]=255;data[o+3]=255;BG[bi]=255}}
  bx.putImageData(id,0,0);
  /* Căn lại từng khối ô tròn: sau khi nắn phiếu theo 4 góc, dò xem ô tròn IN SẴN (chỉ xét viền tròn, không phụ thuộc ô đã tô hay chưa) nằm lệch bao nhiêu so với mẫu, rồi dịch cả khối cho trúng */
@@ -56,16 +62,21 @@ function proc(c,pre){
  if(full){for(let c=0;c<NHS;c++)for(let d=0;d<10;d++)gs.push(HS(c,d));for(let c=0;c<NHM;c++)for(let d=0;d<10;d++)gm.push(HM(c,d))}
  const RB=[9],O1=bestSh(g1,4,RB),O2=bestSh(g2,4,RB),O3=bestSh(g3,4,RB),OS=bestSh(gs,9,RB),OM=bestSh(gm,9,RB);
  const sf=o=>p=>[p[0]+o[0],p[1]+o[1]],S1=sf(O1),S2=sf(O2),S3=sf(O3),SH=sf(OS),SM=sf(OM);
- const all=[],samp=(p,keep)=>{const px=Math.round(p[0]),py=Math.round(p[1]+off);let s=0,n=0;
+ const raw=p=>{const px=Math.round(p[0]),py=Math.round(p[1]+off);let s=0,n=0;
   for(let dy=-5;dy<=5;dy+=2){const vi=py+dy;if(vi<0||vi>=H)continue;const ro=vi*1010;
    for(let dx=-5;dx<=5;dx+=2){if(dx*dx+dy*dy>SR2)continue;const ui=px+dx;if(ui>=0&&ui<1010){s+=BG[ro+ui];n++}}}
-  const r=n?s/n:255;if(keep)all.push(r);return r};
- const m=p=>samp(p,1),raw=p=>samp(p,0);
+  return n?s/n:255};
+ /* Chuẩn hoá theo nền giấy trắng cục bộ (phân vị 80% vành tròn xung quanh ô) -> chống bóng đổ và ánh sáng lệch */
+ const m=p=>{const px=Math.round(p[0]),py=Math.round(p[1]+off),vIn=raw(p),bg=[];
+  for(let dy=-13;dy<=13;dy+=2){const vi=py+dy;if(vi<0||vi>=H)continue;const ro=vi*1010;
+   for(let dx=-13;dx<=13;dx+=2){const d2=dx*dx+dy*dy;if(d2<64||d2>182)continue;const ui=px+dx;if(ui>=0&&ui<1010)bg.push(BG[ro+ui])}}
+  let vBg=255;if(bg.length){bg.sort((a,b)=>a-b);vBg=bg[Math.min(bg.length-1,(bg.length*.80)|0)]}
+  return Math.max(0,Math.min(1.05,vIn/Math.max(55,vBg)))};
  const v1=[],v2=[],v3=[];
  for(let q=0;q<NQ1;q++)v1.push([0,1,2,3].map(c=>m(S1(P1(q,c)))));
  for(let q=0;q<NQ2;q++)v2.push([0,1,2,3].map(r=>[m(S2(P2(q,r,0))),m(S2(P2(q,r,1)))]));
  for(let q=0;q<NQ3;q++)v3.push({mi:m(S3(P3m(q))),cm:[m(S3(P3c(q,0))),m(S3(P3c(q,1)))],dg:[0,1,2,3].map(c=>[...Array(10).keys()].map(d=>m(S3(P3d(q,c,d)))))});
- const hd=full?{s:[...Array(NHS).keys()].map(c=>[...Array(10).keys()].map(d=>raw(SH(HS(c,d))))),m:[...Array(NHM).keys()].map(c=>[...Array(10).keys()].map(d=>raw(SM(HM(c,d)))))}:null;
+ const hd=full?{s:[...Array(NHS).keys()].map(c=>[...Array(10).keys()].map(d=>m(SH(HS(c,d))))),m:[...Array(NHM).keys()].map(c=>[...Array(10).keys()].map(d=>m(SM(HM(c,d)))))}:null;
 /* độ khớp mẫu phiếu: ô tròn in sẵn có viền tối, tâm sáng. Lệch mẫu thì độ tương phản này thấp */
  const rcn=p=>{const px=Math.round(p[0]),py=Math.round(p[1]+off);let r=0;
   for(let a=0;a<8;a++){const co=COS8[a],si=SIN8[a];let mn=255;
@@ -74,8 +85,7 @@ function proc(c,pre){
  for(let q=0;q<NQ1;q++)for(let c=0;c<4;c++)cs.push(rcn(S1(P1(q,c))));
  for(let q=0;q<NQ3;q++)for(let c=0;c<4;c++)for(let d=0;d<10;d++)cs.push(rcn(S3(P3d(q,c,d))));
  cs.sort((x,y)=>x-y);const fit=cs.length?cs[(cs.length*.7)|0]:0;
- const med=[...all].sort((a,b)=>a-b)[all.length>>1]||255,n=a=>a/med;
- return{full,base,fit,ofs:[O1,O2,O3,OS,OM],vals:{v1:v1.map(r=>r.map(n)),v2:v2.map(a=>a.map(r=>r.map(n))),v3:v3.map(o=>({mi:n(o.mi),cm:o.cm.map(n),dg:o.dg.map(c=>c.map(n))})),hd:hd&&{s:hd.s.map(r=>r.map(n)),m:hd.m.map(r=>r.map(n))}}}}
+ return{full,base,fit,ofs:[O1,O2,O3,OS,OM],vals:{v1,v2,v3,hd}}}
 /* Căn chỉnh bằng tất cả ô đen: 4 góc + các vạch cạnh/đáy, khớp phối cảnh theo bình phương tối thiểu */
 function fitH(A,B){const M=[...Array(8)].map(()=>Array(9).fill(0));
  A.forEach(([x,y],i)=>{const[u,v]=B[i],X=x/1000,Y=y/1000,U=u/1000,V=v/1000;
@@ -113,7 +123,7 @@ async function gradeCam(){const e=ex();if(!e)return;if(isRO(e)){roMsg();return}i
  try{useLay(e)}catch(x){}audioInit();CAMCB=null;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){CAMCB=camGrade;$('#fc').click();return}
  try{CAMS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}}})}catch(x){CAMCB=camGrade;$('#fc').click();return}
- $('#camv').srcObject=CAMS;camFocus(0);$('#camov').hidden=false;$('#camst').hidden=false;
+ $('#camv').srcObject=CAMS;camFocus(0);camWakeLock();camToolsInit();$('#camov').hidden=false;$('#camst').hidden=false;
  camSbRender();$('#camtop').hidden=false;AUTOUI();setTimeout(camGuide,150);setTimeout(camGuide,700);camIntro();autoBegin()}
 function camGuide(){const st=$('#camstage'),v=$('#camv'),b=$('#camb');if(!st||!b||!v.videoWidth)return;
  const W=st.clientWidth,H=st.clientHeight,va=v.videoWidth/v.videoHeight;let cw=W,ch=W/va;if(ch>H){ch=H;cw=H*va}

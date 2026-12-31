@@ -172,10 +172,89 @@ function homog(A,B){const M=[];for(let i=0;i<4;i++){const[x,y]=A[i],[u,v]=B[i];M
  for(let i=0;i<8;i++){let p=i;for(let r=i+1;r<8;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];
   for(let r=0;r<8;r++){if(r==i)continue;const f=M[r][i]/M[i][i];for(let c=i;c<9;c++)M[r][c]-=f*M[i][c]}}
  return M.map((r,i)=>r[8]/r[i])}
+/* HKN-inspired adaptive 2-pass corner detector: integral image + chroma filter + white paper verification + 3-corner interpolation */
+function hknDetectCorners(pix,w,h){
+ const N=w*h,sc=Math.min(1,640/Math.max(w,h)),sw=Math.max(120,Math.round(w*sc)),sh=Math.max(120,Math.round(h*sc));
+ const gray=new Float32Array(sw*sh),chroma=new Uint8Array(sw*sh);
+ for(let y=0;y<sh;y++){const sy=Math.min(h-1,Math.floor(y/sc)),ro=sy*w,d0=y*sw;
+  for(let x=0;x<sw;x++){const sx=Math.min(w-1,Math.floor(x/sc)),idx=(ro+sx)*4,r=pix[idx],g=pix[idx+1],b=pix[idx+2];
+   gray[d0+x]=.299*r+.587*g+.114*b;const mx=r>g?(r>b?r:b):(g>b?g:b),mn=r<g?(r<b?r:b):(g<b?g:b);chroma[d0+x]=mx-mn}}
+ const iw=sw+1,ii=new Float64Array(iw*(sh+1));
+ for(let y=0;y<sh;y++){let rs=0;const g0=y*sw,cR=(y+1)*iw,pR=y*iw;for(let x=0;x<sw;x++){rs+=gray[g0+x];ii[cR+x+1]=ii[pR+x+1]+rs}}
+ const rad=Math.max(10,Math.round(sw*.048)),minS=Math.max(4,Math.round(sw*.0075)),maxS=Math.max(26,Math.round(sw*.085));
+ const run=(off,maxG,maxCh)=>{
+  const bin=new Uint8Array(sw*sh);
+  for(let y=0;y<sh;y++){const y0=Math.max(0,y-rad),y1=Math.min(sh-1,y+rad),r0=y0*iw,r1=(y1+1)*iw,ro=y*sw;
+   for(let x=0;x<sw;x++){const x0=Math.max(0,x-rad),x1=Math.min(sw-1,x+rad),ar=(x1-x0+1)*(y1-y0+1),mn=(ii[r1+x1+1]-ii[r0+x1+1]-ii[r1+x0]+ii[r0+x0])/ar,p=ro+x;
+    bin[p]=(gray[p]<mn-off&&gray[p]<maxG&&chroma[p]<maxCh)?1:0}}
+  const vis=new Uint8Array(sw*sh),q=new Int32Array(sw*sh),out=[];
+  for(let y=1;y<sh-1;y++)for(let x=1;x<sw-1;x++){const p=y*sw+x;if(!bin[p]||vis[p])continue;
+   let qh=0,qt=0;q[qt++]=p;vis[p]=1;let x0=x,x1=x,y0=y,y1=y,ar=0,sx=0,sy=0,sg=0;
+   while(qh<qt){const cur=q[qh++],cy=(cur/sw)|0,cx=cur-cy*sw;ar++;sx+=cx;sy+=cy;sg+=gray[cur];
+    if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy;if(ar>maxS*maxS*2.2)break;
+    if(cx>0&&bin[cur-1]&&!vis[cur-1]){vis[cur-1]=1;q[qt++]=cur-1}
+    if(cx+1<sw&&bin[cur+1]&&!vis[cur+1]){vis[cur+1]=1;q[qt++]=cur+1}
+    if(cy>0&&bin[cur-sw]&&!vis[cur-sw]){vis[cur-sw]=1;q[qt++]=cur-sw}
+    if(cy+1<sh&&bin[cur+sw]&&!vis[cur+sw]){vis[cur+sw]=1;q[qt++]=cur+sw}}
+   const bw=x1-x0+1,bh=y1-y0+1;if(bw<minS||bw>maxS||bh<minS||bh>maxS)continue;
+   const asp=bw/bh,fill=ar/(bw*bh),mIn=sg/ar;if(asp<.55||asp>1.82||fill<.5||mIn>145)continue;
+   const cx=sx/ar,cy=sy/ar,pad=Math.max(3,Math.round(Math.max(bw,bh)*.48));
+   const pr=[[cx,y0-pad],[cx,y1+pad],[x0-pad,cy],[x1+pad,cy],[x0-pad*.7,y0-pad*.7],[x1+pad*.7,y0-pad*.7],[x1+pad*.7,y1+pad*.7],[x0-pad*.7,y1+pad*.7]];
+   let wv=0,rc=0;for(const[rx,ry]of pr){const ix=Math.round(rx),iy=Math.round(ry);if(ix>=0&&ix<sw&&iy>=0&&iy<sh){rc++;const rp=iy*sw+ix;if(gray[rp]>Math.max(115,mIn+32)&&chroma[rp]<48)wv++}}
+   if(rc>=3&&wv>=Math.ceil(rc*.5))out.push({x:cx/sc,y:cy/sc,sx:cx,sy:cy,rx:cx/sw,ry:cy/sh,ar:ar/(sc*sc),sz:Math.max(bw,bh)/sc,asp,fill,mIn})}
+  return out};
+ const p1=run(24,148,48),p2=run(14,172,62),cands=[...p1],dd=Math.max(10,14/Math.max(.25,sc));
+ for(const c2 of p2)if(!cands.some(c1=>Math.hypot(c1.x-c2.x,c1.y-c2.y)<=dd))cands.push(c2);
+ if(cands.length<3)return null;
+ const ord=pts=>{const cx=(pts[0].x+pts[1].x+pts[2].x+pts[3].x)/4,cy=(pts[0].y+pts[1].y+pts[2].y+pts[3].y)/4;
+  const s=[...pts].sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));let tl=0,bs=1e18;s.forEach((p,i)=>{const v=p.x+p.y;if(v<bs){bs=v;tl=i}});
+  return[s[tl],s[(tl+1)%4],s[(tl+3)%4],s[(tl+2)%4]]}; /* [TL,TR,BL,BR] matching ScanTN */
+ const ang=(a,b,c)=>{const ux=a.x-b.x,uy=a.y-b.y,vx=c.x-b.x,vy=c.y-b.y,n=Math.hypot(ux,uy)*Math.hypot(vx,vy);return n<1e-5?0:Math.acos(Math.max(-1,Math.min(1,(ux*vx+uy*vy)/n)))*57.29578};
+ const qArea=q=>Math.abs((q[0].x*q[1].y-q[1].x*q[0].y)+(q[1].x*q[3].y-q[3].x*q[1].y)+(q[3].x*q[2].y-q[2].x*q[3].y)+(q[2].x*q[0].y-q[0].x*q[2].y))*.5;
+ const isConv=q=>{const p=[q[0],q[1],q[3],q[2]];let s=0;for(let i=0;i<4;i++){const a=p[i],b=p[(i+1)%4],c=p[(i+2)%4],cr=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);if(Math.abs(cr)<1e-2)return false;const sg=cr>0?1:-1;if(!s)s=sg;else if(s!==sg)return false}return true};
+ const rank=[...cands].sort((a,b)=>(b.ar*b.fill*b.fill)-(a.ar*a.fill*a.fill));
+ let best=null,bSc=-1e9;const imgA=w*h;
+ if(rank.length>=4){
+  const refA=rank[Math.min(3,rank.length-1)].ar;let pool=rank.filter(c=>c.ar>=refA*.4).slice(0,18);if(pool.length<4)pool=rank.slice(0,18);
+  const topK=(fn,k)=>[...pool].sort((a,b)=>fn(a)-fn(b)).slice(0,k);
+  const tlP=topK(c=>c.rx+c.ry,5),trP=topK(c=>(1-c.rx)+c.ry,5),brP=topK(c=>(1-c.rx)+(1-c.ry),5),blP=topK(c=>c.rx+(1-c.ry),5),seen=new Set();
+  for(const a of tlP)for(const b of trP){if(b===a)continue;for(const c of brP){if(c===a||c===b)continue;for(const d of blP){if(d===a||d===b||d===c)continue;
+   const q=ord([a,b,c,d]);if(!isConv(q))continue;
+   const key=q.map(p=>(p.x/6|0)+','+(p.y/6|0)).join('|');if(seen.has(key))continue;seen.add(key);
+   const a0=ang(q[2],q[0],q[1]),a1=ang(q[0],q[1],q[3]),a2=ang(q[3],q[2],q[0]),a3=ang(q[1],q[3],q[2]);
+   if(a0<58||a0>122||a1<58||a1>122||a2<58||a2>122||a3<58||a3>122)continue;
+   const aq=qArea(q);if(aq<imgA*.09)continue;
+   const wt=Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y),wb=Math.hypot(q[3].x-q[2].x,q[3].y-q[2].y);
+   const hl=Math.hypot(q[2].x-q[0].x,q[2].y-q[0].y),hr=Math.hypot(q[3].x-q[1].x,q[3].y-q[1].y);
+   if(wt<w*.24||wb<w*.24||hl<h*.24||hr<h*.24)continue;
+   const wS=Math.max(wt,wb)/Math.max(1,Math.min(wt,wb)),hS=Math.max(hl,hr)/Math.max(1,Math.min(hl,hr));if(wS>1.48||hS>1.48)continue;
+   const ars=[a.ar,b.ar,c.ar,d.ar],szR=Math.max(...ars)/Math.max(1,Math.min(...ars));if(szR>3.2)continue;
+   /* Kiểm chứng nền giấy trắng trung tính bên trong tứ giác */
+   const ps=[];let nc=0;for(let u=.2;u<=.81;u+=.2)for(let v=.2;v<=.81;v+=.2){
+    const ix=Math.round((1-u)*(1-v)*q[0].sx+u*(1-v)*q[1].sx+(1-u)*v*q[2].sx+u*v*q[3].sx);
+    const iy=Math.round((1-u)*(1-v)*q[0].sy+u*(1-v)*q[1].sy+(1-u)*v*q[2].sy+u*v*q[3].sy);
+    if(ix>=0&&ix<sw&&iy>=0&&iy<sh){const idx=iy*sw+ix;ps.push(gray[idx]);if(chroma[idx]<44)nc++}}
+   if(ps.length<8||nc/ps.length<.62)continue;ps.sort((x,y)=>x-y);const pMed=ps[(ps.length*.55)|0],mkM=(a.mIn+b.mIn+c.mIn+d.mIn)/4;
+   if(pMed<102||(pMed-mkM)<36)continue;
+   const ae=(Math.abs(a0-90)+Math.abs(a1-90)+Math.abs(a2-90)+Math.abs(a3-90))/90,af=(a.fill+b.fill+c.fill+d.fill)/4;
+   const score=(aq/imgA)*4.5+af*1.9+Math.min(2.2,(pMed-mkM)/55)-ae*6.5-(wS-1)*4-(hS-1)*4-Math.log(Math.max(1,szR))*1.1;
+   if(score>bSc){bSc=score;best=q.map(p=>[p.x,p.y,p.sz,p.asp])}}}}}
+ if(best)return best;
+ /* Nội suy 3 góc khi thiếu 1 góc bị che/mờ */
+ const topL=rank.slice(0,12),pkN=fn=>topL.find(fn)||null;
+ const tl=pkN(c=>c.rx<.46&&c.ry<.46),tr=pkN(c=>c.rx>.54&&c.ry<.46),bl=pkN(c=>c.rx<.46&&c.ry>.54),br=pkN(c=>c.rx>.54&&c.ry>.54);
+ if([tl,tr,bl,br].filter(Boolean).length===3){
+  const q=[tl||{x:bl.x+(tr.x-br.x),y:bl.y+(tr.y-br.y),sz:tr.sz,asp:1},tr||{x:tl.x+(br.x-bl.x),y:tl.y+(br.y-bl.y),sz:tl.sz,asp:1},
+   bl||{x:tl.x+(br.x-tr.x),y:tl.y+(br.y-tr.y),sz:tl.sz,asp:1},br||{x:tr.x+(bl.x-tl.x),y:tr.y+(bl.y-tl.y),sz:tr.sz,asp:1}];
+  if(isConv(q)&&qArea(q)>imgA*.12)return q.map(p=>[p.x,p.y,p.sz||12,p.asp||1])}
+ return null}
 function prep(c,reuse){const w=c.width,h=c.height,N=w*h,pix=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
  let V;if(reuse){if(_prepV.n<N){_prepV.V=new Uint8Array(N);_prepV.n=N}V=_prepV.V}else V=new Uint8Array(N);
  let s=0;for(let i=0,j=0;i<N;i++,j+=4){const r=pix[j],g=pix[j+1],b=pix[j+2],m=r>g?(r>b?r:b):(g>b?g:b);V[i]=m;s+=m}
- const m=s/N,P=CORNP(),c0=markers(V,w,h,Math.min(P.tm,m*P.fm),1,P);return{w,h,pix,V,c0,mk:corners(c0,w),alt:()=>markers(V,w,h,Math.min(P.ta,m*P.fa),1,P)}}
+ const m=s/N,P=CORNP(),c0=markers(V,w,h,Math.min(P.tm,m*P.fm),1,P);
+ let mk=null;try{mk=hknDetectCorners(pix,w,h)}catch(e){}
+ if(!mk)mk=corners(c0,w);
+ return{w,h,pix,V,c0,mk,alt:()=>markers(V,w,h,Math.min(P.ta,m*P.fa),1,P)}}
 function cornSane(m){try{const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),T=d(m[0],m[1]),B=d(m[2],m[3]),Lf=d(m[0],m[2]),Rt=d(m[1],m[3]);
  if(Math.min(T,B)/Math.max(T,B)<.8||Math.min(Lf,Rt)/Math.max(Lf,Rt)<.8)return false;
  const ar=(Lf+Rt)/(T+B),rt=A=>d(A[2],A[0])/d(A[1],A[0]),cand=[];
