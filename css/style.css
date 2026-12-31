@@ -294,3 +294,9 @@ html.uipc #dkCls .dk-c-r .pc.pc-ex .pn{font-size:clamp(13px,4.8cqi,17px);line-he
 #lsb .lsg input,#lsb .lsg select{width:100%;box-sizing:border-box;margin:0;min-width:0;height:44px;border:1px solid var(--ln);border-radius:12px;background:var(--cd);color:var(--tx);font:14px system-ui,-apple-system,sans-serif;padding:0 10px}
 #lsb .lsg select{cursor:pointer;text-overflow:ellipsis}
 @media (max-width:480px){#lsb .lsg{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:6px}#lsb .lsg input,#lsb .lsg select{padding:0 6px;font-size:12.5px;height:40px}}
+.pwa-wrap{display:flex;justify-content:center;align-items:center;margin:28px auto 8px;width:100%;padding:0 16px;box-sizing:border-box}
+#pwaBtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:280px;max-width:100%;padding:16px 34px;border:0;border-radius:16px;background:linear-gradient(135deg,#1558b0,#0d47a1);color:#fff;font:700 18px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(21,88,176,.34);transition:transform .12s,box-shadow .15s,filter .15s;-webkit-tap-highlight-color:transparent}
+#pwaBtn svg{width:24px;height:24px;flex:none;display:block}
+#pwaBtn:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 10px 26px rgba(21,88,176,.4)}
+#pwaBtn:active{transform:scale(.97)}
+@media (max-width:480px){.pwa-wrap{margin:18px auto 6px}#pwaBtn{width:min(318px,100%);min-width:0;padding:14px 20px;font-size:16px}}
