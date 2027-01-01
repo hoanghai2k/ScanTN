@@ -58,7 +58,8 @@ $('#ha').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
  else if(b.id=='hdk'){if(LOCK())return;$('#dka').click()}
  else if(b.id=='hsh'){const e=ex();if(!Object.keys(e.codes).length)return alert('Chưa có mã đề nào để chia sẻ.');
   const go2=w=>{$('#sk').click();const x=$(w);x&&x.click()};
-  showPM([{ic:MIC.qr,t:'Chia sẻ QrCode',fn:()=>go2('#shq')},{ic:MIC.xls,t:'Chia sẻ Excel (*.xlsx)',fn:()=>go2('#shx')}])}};
+  const items=e.subj&&isPC()?[{ic:MIC.xls,t:'Chia sẻ Excel (*.xlsx)',fn:()=>go2('#shx')}]:[{ic:MIC.qr,t:'Chia sẻ QrCode',fn:()=>go2('#shq')},{ic:MIC.xls,t:'Chia sẻ Excel (*.xlsx)',fn:()=>go2('#shx')}];
+  showPM(items)}};
 
 /* Xem lại: tìm theo số báo danh / họ tên, lọc mã đề & số phòng */
 $('#lsq').oninput=()=>R.vList();
@@ -90,30 +91,39 @@ function openKE(orig,pre){const e=ex();if(!e)return;const ok=orig!=null&&e.codes
  const seed=orig!=null?String(orig):(pre!=null?String(pre):'');
  for(let i=0;i<cols;i++){const ch=seed[i]||'';code.push(/^\d$/.test(ch)?ch:'')}
  KE={orig,k,cols,code,tab:'m',dirty:0};go('vKeyEd')}
-function renderKE(){if(!KE)return;const e=ex(),k=KE.k,ro=isRO(e);let h='';
+function renderKE(){if(!KE)return;const e=ex(),k=KE.k,ro=isRO(e),pc=document.documentElement.classList.contains('uipc');
+ const oldM=document.querySelector('#kce .ke-m .ke-pb'),oldA=document.querySelector('#kce .ke-a .ke-pb');
+ const sM=oldM?oldM.scrollTop:0,sA=oldA?oldA.scrollTop:0;
  $('#kecode').textContent=KE.code.map(x=>x||'–').join('');
  document.querySelectorAll('#vKeyEd .kt').forEach(t=>t.classList.toggle('on',t.dataset.t==KE.tab));
- if(KE.tab=='m'){for(let d=0;d<10;d++){h+=`<div class="qr"><b class="kn">${d}</b>`;for(let c=0;c<KE.cols;c++)h+=`<button class="cb${KE.code[c]===String(d)?' on':''}" data-c="${c}" data-d="${d}">${d}</button>`;h+='</div>'}}
- else{
-  if(e.n1>0){h+='<div class="kh">Phần I</div>';for(let q=0;q<e.n1;q++)h+=`<div class="qr"><b class="kn${k.p1[q]=='-'&&k.f1[q]=='0'?' wn':''}">${q+1}</b>`+'ABCD'.split('').map(l=>`<button class="cb${k.p1[q]==l?' on':''}" data-q="${q}" data-l="${l}">${l}</button>`).join('')+tg(1,q,0,k.f1[q])+'</div>'}
-  if(e.n2>0){h+='<div class="kh">Phần II</div>';for(let q=0;q<e.n2;q++)for(let r=0;r<4;r++)h+=`<div class="qr"><b class="kn${k.p2[q][r]=='-'&&k.f2[q][r]=='0'?' wn':''}">${q+1}${'abcd'[r]}</b>`+[['D','Đ'],['S','S']].map(v=>`<button class="cb${k.p2[q][r]==v[0]?' on':''}" data-q="${q}" data-r="${r}" data-v="${v[0]}">${v[1]}</button>`).join('')+tg(2,q,r,k.f2[q][r])+'</div>'}
-  if(e.n3>0){h+='<div class="kh">Phần III</div>';for(let q=0;q<e.n3;q++)h+=`<div class="qr"><b class="kn${!k.p3[q]&&k.f3[q]=='0'?' wn':''}">${q+1}</b><input class="k3" data-q="${q}" value="${esc(k.p3[q])}" placeholder="VD -1,5"${ro?' disabled':''} style="border:2px solid var(--ac);border-radius:10px">`+tg(3,q,0,k.f3[q])+'</div>'}
- }
- $('#kce').innerHTML=h}
+ const kn=(lbl,p,q,i,f,wn)=>`<b class="kn kn-tg f${f}${wn?' wn':''}" data-p="${p}" data-q="${q}" data-i="${i}" title="Ấn để đổi: bình thường → luôn đúng → luôn sai">${lbl}</b>`;
+ let hm='';for(let d=0;d<10;d++){hm+=`<div class="qr"><b class="kn">${d}</b>`;for(let c=0;c<KE.cols;c++)hm+=`<button class="cb${KE.code[c]===String(d)?' on':''}" data-c="${c}" data-d="${d}">${d}</button>`;hm+='</div>'}
+ let h1='',h2='',h3='';
+ if(e.n1>0){h1='<div class="kh">Phần I</div>';for(let q=0;q<e.n1;q++)h1+=`<div class="qr">${kn(q+1,1,q,0,k.f1[q],k.p1[q]=='-'&&k.f1[q]=='0')}`+'ABCD'.split('').map(l=>`<button class="cb${k.p1[q]==l?' on':''}" data-q="${q}" data-l="${l}">${l}</button>`).join('')+'</div>'}
+ if(e.n2>0){h2='<div class="kh">Phần II</div>';for(let q=0;q<e.n2;q++)for(let r=0;r<4;r++)h2+=`<div class="qr">${kn((q+1)+'abcd'[r],2,q,r,k.f2[q][r],k.p2[q][r]=='-'&&k.f2[q][r]=='0')}`+[['D','Đ'],['S','S']].map(v=>`<button class="cb${k.p2[q][r]==v[0]?' on':''}" data-q="${q}" data-r="${r}" data-v="${v[0]}">${v[1]}</button>`).join('')+'</div>'}
+ if(e.n3>0){h3='<div class="kh">Phần III</div>';for(let q=0;q<e.n3;q++)h3+=`<div class="qr">${kn(q+1,3,q,0,k.f3[q],!k.p3[q]&&k.f3[q]=='0')}<input class="k3" data-q="${q}" value="${esc(k.p3[q])}" placeholder="VD -1,5"${ro?' disabled':''} style="border:2px solid var(--ac);border-radius:10px"></div>`}
+ if(pc){
+  const parts=[h1,h2,h3].filter(Boolean).map(p=>`<div class="pbox">${p}</div>`).join('');
+  $('#kce').innerHTML=`<div class="ke-split"><div class="ke-pane ke-m"><div class="ke-ph">MÃ ĐỀ</div><div class="ke-pb">${hm}</div></div><div class="ke-pane ke-a"><div class="ke-ph">TRẢ LỜI</div><div class="ke-pb ke-aparts">${parts||'<p class="mu">Không có câu hỏi.</p>'}</div></div></div>`;
+  const newM=document.querySelector('#kce .ke-m .ke-pb'),newA=document.querySelector('#kce .ke-a .ke-pb');
+  if(newM)newM.scrollTop=sM;if(newA)newA.scrollTop=sA;
+ }else{
+  $('#kce').innerHTML=KE.tab=='m'?hm:(h1+h2+h3);
+ }}
 R.vKeyEd=()=>{renderKE();scrollTo(0,0)};
 $('#vKeyEd .ketabs').onclick=ev=>{const t=ev.target.closest('.kt');if(!t||!KE)return;KE.tab=t.dataset.t;renderKE();scrollTo(0,0)};
-$('#kce').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!KE)return;if(LOCK())return;const d=b.dataset,y=scrollY;
- if(KE.tab=='m'){const c=+d.c;KE.code[c]=KE.code[c]===d.d?'':d.d}
- else{const k=KE.k,q=+d.q,nx=c=>c=='0'?'1':c=='1'?'2':'0';
-  if(b.classList.contains('tg')){const i=+d.i;if(d.p=='1')k.f1=sc(k.f1,q,nx(k.f1[q]));else if(d.p=='2')k.f2[q]=sc(k.f2[q],i,nx(k.f2[q][i]));else k.f3=sc(k.f3,q,nx(k.f3[q]))}
-  else if(d.l)k.p1=sc(k.p1,q,k.p1[q]==d.l?'-':d.l);
-  else if(d.v){const r=+d.r;k.p2[q]=sc(k.p2[q],r,k.p2[q][r]==d.v?'-':d.v)}
+$('#kce').addEventListener('click',ev=>{if(!KE)return;const knEl=ev.target.closest('.kn-tg'),b=ev.target.closest('button');if(!knEl&&!b)return;if(LOCK())return;const y=scrollY,nx=c=>c=='0'?'1':c=='1'?'2':'0',k=KE.k;
+ if(knEl){const d=knEl.dataset,q=+d.q,i=+d.i;if(d.p=='1')k.f1=sc(k.f1,q,nx(k.f1[q]));else if(d.p=='2')k.f2[q]=sc(k.f2[q],i,nx(k.f2[q][i]));else k.f3=sc(k.f3,q,nx(k.f3[q]))}
+ else{const d=b.dataset;
+  if(d.c!=null){const c=+d.c;KE.code[c]=KE.code[c]===d.d?'':d.d}
+  else if(d.l){const q=+d.q;k.p1=sc(k.p1,q,k.p1[q]==d.l?'-':d.l)}
+  else if(d.v){const q=+d.q,r=+d.r;k.p2[q]=sc(k.p2[q],r,k.p2[q][r]==d.v?'-':d.v)}
   else return}
- KE.dirty=1;renderKE();scrollTo(0,y)});
+ KE.dirty=1;renderKE();if(!document.documentElement.classList.contains('uipc'))scrollTo(0,y)});
 $('#kce').addEventListener('input',ev=>{const i=ev.target.closest('.k3');if(!i||!KE)return;KE.k.p3[i.dataset.q]=i.value;KE.dirty=1;i.parentNode.querySelector('.kn').classList.toggle('wn',!i.value&&KE.k.f3[i.dataset.q]=='0')});
 $('#keb').onclick=()=>go('vKey');
 $('#kes').onclick=()=>{if(!KE||LOCK())return;const e=ex(),code=KE.code.join('');
- if(KE.code.some(x=>x==='')){KE.tab='m';renderKE();return alert('Hãy chọn đủ '+KE.cols+' chữ số của mã đề.')}
+ if(KE.code.some(x=>x==='')){if(!document.documentElement.classList.contains('uipc')){KE.tab='m';renderKE()}return alert('Hãy chọn đủ '+KE.cols+' chữ số của mã đề.')}
  if(code!==KE.orig&&e.codes[code])return alert('Mã đề '+code+' đã tồn tại.');
  const o={};if(KE.orig!=null&&e.codes[KE.orig]){Object.keys(e.codes).forEach(k=>{if(k==KE.orig)o[code]=KE.k;else o[k]=e.codes[k]})}else{Object.keys(e.codes).forEach(k=>o[k]=e.codes[k]);o[code]=KE.k}
  e.codes=o;if(KE.orig!=null&&KE.orig!==code)e.res.forEach(r=>{if(r.made==KE.orig)r.made=code});

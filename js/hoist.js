@@ -170,7 +170,7 @@ function sync(){const r=rr();document.querySelectorAll('#ed .cb').forEach(b=>{co
  {const nn=manN(r),b=$('#dmanx');b.hidden=!nn;$('#dmann').textContent=nn}
  document.querySelectorAll('#ed .qn').forEach(n=>{const d=n.dataset,q=+d.q;n.classList.toggle('mn',!!(r.me&&r.me[d.p=='1'?'1.'+q:d.p=='2'?'2.'+q+'.'+d.r:'3.'+q]));n.classList.toggle('wn',d.p=='1'?/[-*]/.test(r.p1[q]):d.p=='2'?/[-*]/.test(r.p2[q][+d.r]):(!r.p3[q]||/[*]|^-?,|^-$|,$/.test(r.p3[q])))})}
 function qfRow(e,r){const c=QF.ok?'var(--ok)':'var(--bad)';
- return `<div class="vrc" data-id="${r.id}"><div class="vl"><span class="vn">${esc(dn(e,r)||'(Trống)')}</span></div><div class="vr"><div><span>ID:</span><b>${esc(r.sbd||'(Trống)')}</b></div><div><span>Lựa chọn:</span><b style="color:${c}">${esc(qfSelX(r))}</b></div></div></div>`}
+ return `<div class="vrc" data-id="${r.id}"><div class="vl"><span class="vn">${esc(dn(e,r)||'(Trống)')}</span></div><div class="vr"><div><span>SBD:</span><b>${esc(r.sbd||'(Trống)')}</b></div><div><span>Lựa chọn:</span><b style="color:${c}">${esc(qfSelX(r))}</b></div></div></div>`}
 function qfX(r){if(!QF.g)return QF.made==r.made?QF:null;const e=ex(),m=e.map&&e.map.rows.find(x=>nzc(x[0])==nzc(r.made)&&x[1]==QF.p&&x[3]==QF.q+1);if(!m)return null;let i=QF.i;if(QF.p==2){i=m[4].indexOf('abcd'[QF.i]);if(i<0)return null}return{made:r.made,p:QF.p,q:m[2]-1,i,ok:QF.ok}}
 function mpLab(){const e=EDIT&&S.exams.find(x=>x.id==EDIT),m=MPS.v===undefined?(e&&e.map):MPS.v;$('#fmpn').textContent=m?m.fn+' · '+new Set(m.rows.map(r=>r[0])).size+' mã đề':'— Để trống —';$('#fmpx').hidden=!m}
 async function expClass(){const c=cls(CC),L=S.exams.filter(e=>e.cls==c.id).sort(byDate);if(!L.length)return alert('Lớp này chưa có bài kiểm tra.');

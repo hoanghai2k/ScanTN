@@ -147,7 +147,8 @@ async function rereadExam(o,q,mdChg,keep){let ok=0,fail=0,kept=0,drop=0;
    idbSet(r.id,t.base.toDataURL('image/jpeg',.7));ok++}catch(x){fail++}}
  try{useLay(o)}catch(x){}
  return{ok,fail,kept,drop}}
-R.vNew=()=>{const e=EDIT&&S.exams.find(x=>x.id==EDIT),s=e||(COPY&&S.exams.includes(COPY)?COPY:null),set=(i,v)=>$(i).value=v;
+R.vNew=()=>{const e=EDIT&&S.exams.find(x=>x.id==EDIT),s=e||(COPY&&S.exams.includes(COPY)?COPY:null),set=(i,v)=>$(i).value=v,cd=$('#vNew .cd');
+ if(cd){cd.classList.toggle('mode-edit',!!e);cd.classList.toggle('mode-new',!e)}
  if(KEEP){mpLab();KEEP=false;$('#ti').textContent=e?'Sửa bài thi':s?'Sao chép bài':'Tạo bài mới';lockType(!!e);upTot();return}
  MPS.v=undefined;mpLab();set('#nn',e?e.name:'');set('#n1',s?s.n1:18);set('#t1',s?s.t1:4.5);set('#n2',s?s.n2:4);[1,2,3,4].forEach(i=>set('#a'+i,s?s.p2[i-1]:[0.1,0.25,0.5,1][i-1]));set('#n3',s?s.n3:6);set('#t3',s?s.t3:1.5);
  if(s){const pp=S.papers.find(x=>x.id==s.type);LMD=pp?+pp.md:4}
