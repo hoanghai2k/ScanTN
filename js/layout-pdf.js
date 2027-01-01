@@ -263,7 +263,7 @@ function maPhach(cx,e,r){if(S.mnMa===false)return;
 function expPage(e,r,g,im,raw){
  layFor(e,r);
  /* cảnh báo (khi bật mục Cảnh báo trong Cài đặt): ghi vào ô trống dưới dòng điểm thành phần; nhiều cảnh báo thì đẩy ảnh phiếu xuống */
- const cw=warns(e,r).map(w=>w.m),CWY=166,CWL=24,PT=cw.length?Math.max(170,CWY+(cw.length-1)*CWL+10):170;
+ const cw=S.mnCb===true?warns(e,r).map(w=>w.m):[],CWY=166,CWL=24,PT=cw.length?Math.max(170,CWY+(cw.length-1)*CWL+10):170;
  const H=PT+(r.full?980+OFF:980),c=document.createElement('canvas');c.width=1010;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1010,H);x.fillStyle='#000';
  const RD='#d00000',BK='#000',GN='#0a6e2a',wd=P=>P.reduce((s,q)=>s+x.measureText(q[0]).width,0),seg=(P,ax,y,al)=>{let sx=al=='c'?ax-wd(P)/2:al=='r'?ax-wd(P):ax;x.textAlign='left';P.forEach(q=>{x.fillStyle=q[1];x.fillText(q[0],sx,y);sx+=x.measureText(q[0]).width});x.fillStyle=BK};
  {x.font='bold 34px Arial';const nm=dn(e,r),S1=[['Số báo danh: ',BK],[String(r.sbd||'—'),RD],...(rmFmt(r.room)?[[' ('+rmFmt(r.room)+')',GN]]:[])],S2=[['Mã đề: ',BK],[String(r.made||'—'),BK]],S3=[['Tổng điểm: ',BK],[g?fmt(g.t):'chưa chấm',RD]],C2=Math.max(505,20+Math.max(wd(S1),wd(S2))+40);
@@ -287,7 +287,7 @@ function expPage(e,r,g,im,raw){
   x.font='bold 34px Arial'}
  const p=document.createElement('canvas');
  if(raw){const h=r.full?980+OFF:980;p.width=1010;p.height=h;const px=p.getContext('2d');if(im)px.drawImage(im,0,0);else{px.fillStyle='#888';px.fillRect(0,0,1010,h)}maPhach(px,e,r)}
- else{p.width=1010;p.height=980;paint(p,im,e,r,g,warns(e,r));maPhach(p.getContext('2d'),e,r)}
+ else{p.width=1010;p.height=980;paint(p,im,e,r,g,S.mnCb===true?warns(e,r):[]);maPhach(p.getContext('2d'),e,r)}
  x.drawImage(p,0,PT);return c}
 /* bước 1: chọn loại phiếu xuất */
 function pickExpType(){return new Promise(res=>{const m=$('#md');
@@ -297,19 +297,19 @@ function pickExpType(){return new Promise(res=>{const m=$('#md');
 function expPageMulti(e,r,g,im,raw,info){
  layFor(e,r);
  const sIdx=subOf(e,r.made),subTen=sIdx>=0?e.subj[sIdx].ten:'';
- const cw=warns(e,r).map(w=>w.m),CWY=204,CWL=24,PT=cw.length?Math.max(208,CWY+(cw.length-1)*CWL+10):208;
+ const cw=S.mnCb===true?warns(e,r).map(w=>w.m):[],CWY=204,CWL=24,PT=cw.length?Math.max(208,CWY+(cw.length-1)*CWL+10):208;
  const H=PT+(r.full?980+OFF:980),c=document.createElement('canvas');c.width=1010;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1010,H);x.fillStyle='#000';
  const RD='#d00000',BK='#000',GN='#0a6e2a',wd=P=>P.reduce((s,q)=>s+x.measureText(q[0]).width,0),seg=(P,ax,y,al)=>{let sx=al=='c'?ax-wd(P)/2:al=='r'?ax-wd(P):ax;x.textAlign='left';P.forEach(q=>{x.fillStyle=q[1];x.fillText(q[0],sx,y);sx+=x.measureText(q[0]).width});x.fillStyle=BK};
- if(info.isFirst){
-  x.font='bold 32px Arial';
+ {x.font='bold 32px Arial';
   const S1=[['Số báo danh: ',BK],[String(r.sbd||'—'),RD],...(rmFmt(r.room)?[[' ('+rmFmt(r.room)+')',GN]]:[])];
   const C2=Math.max(430,20+wd(S1)+40);
   seg(S1,20,42,'l');
   if(info.name){const lim=990-C2;let f=32;const N=[['Họ và tên: ',BK],[info.name,BK]];while(f>14){x.font=`bold ${f}px Arial`;if(wd(N)<=lim)break;f--}seg(N,C2,42,'l')}
-  const R2=[['Tổng điểm: ',BK],[fmt(info.totalScore),RD]];
-  if(info.subjScores.length){R2.push([' - ',BK]);info.subjScores.forEach((sc,i)=>{if(i)R2.push(['    ',BK]);R2.push([sc.ten+': ',BK],[sc.g?fmt(sc.g.t):'—',RD])})}
-  let f2=28;while(f2>12){x.font=`bold ${f2}px Arial`;if(wd(R2)<=970)break;f2--}
-  seg(R2,20,86,'l')}
+  const R2L=[['Tổng điểm: ',BK],[fmt(info.totalScore),RD]],R2R=[];
+  info.subjScores.forEach((sc,i)=>{if(i)R2R.push(['    ',BK]);R2R.push([sc.ten+': ',BK],[sc.g?fmt(sc.g.t):'—',RD])});
+  let f2=28,gap=64;
+  while(f2>12){x.font=`bold ${f2}px Arial`;gap=64;if(!R2R.length||wd(R2L)+gap+wd(R2R)<=970)break;gap=32;if(wd(R2L)+gap+wd(R2R)<=970)break;f2--}
+  seg(R2L,20,86,'l');if(R2R.length)seg(R2R,20+wd(R2L)+gap,86,'l')}
  {x.font='bold 30px Arial';
   const S3=[['Mã đề: ',BK],[String(r.made||'—'),BK],...(subTen?[[' ('+subTen+')',RD]]:[])];
   const S4=[['Điểm: ',BK],[g?fmt(g.t):'chưa chấm',RD]];
@@ -330,7 +330,7 @@ function expPageMulti(e,r,g,im,raw,info){
    x.font=`bold ${fz}px Arial`;x.fillStyle=RD;x.fillText(t,20+tw+8,y);x.fillStyle=BK})}
  const p=document.createElement('canvas');
  if(raw){const h=r.full?980+OFF:980;p.width=1010;p.height=h;const px=p.getContext('2d');if(im)px.drawImage(im,0,0);else{px.fillStyle='#888';px.fillRect(0,0,1010,h)}maPhach(px,e,r)}
- else{p.width=1010;p.height=980;paint(p,im,e,r,g,warns(e,r));maPhach(p.getContext('2d'),e,r)}
+ else{p.width=1010;p.height=980;paint(p,im,e,r,g,S.mnCb===true?warns(e,r):[]);maPhach(p.getContext('2d'),e,r)}
  x.drawImage(p,0,PT);return c}
 async function expPdf(){const e=ex(),all=srt(e,{k:'sbd',d:1});if(!all.length)return alert('Chưa có bài nào.');
  const mode=await pickExpType();if(!mode)return;
@@ -474,7 +474,7 @@ async function shareKeyXls(){const e=ex(),ks=Object.keys(e.codes);if(!ks.length)
  {const raw=xlsxKey(ks,cols,e.n1,e.n2,e.n3);let out=raw;try{out=await gocWrapXlsx(e,raw)}catch(x){}await saveFile('Dap_an_'+String(e.name||'bai').replace(/[\\\/:*?"<>|]/g,'_')+'.xlsx',out)}}
 const FN=t=>String(t==null||t===''?'bai':t).replace(/[\\\/:*?"<>|]/g,'_').trim();
 function OUTF(n,b){n=tr(n);return(SHM?sendBlob:saveFile)(n,b)}
-async function expXls(){const e=ex(),rows=srt(e,{k:'sbd',d:1});if(!rows.length)return alert('Chưa có bài nào.');
+async function expXls(){const e=ex();if(e&&e.subj&&typeof isPC=='function'&&isPC()&&window._expMultiXls)return window._expMultiXls();const rows=srt(e,{k:'sbd',d:1});if(!rows.length)return alert('Chưa có bài nào.');
  const HR=rows.some(({r})=>String(r.room||'').trim()),A=[['TT',...(HR?['Phòng']:[]),'Họ và tên','Số báo danh','Mã đề','Tổng điểm','P1','P2','P3'],...rows.map(({r,g},i)=>[i+1,...(HR?[roomNum(r.room)]:[]),dn(e,r),nv(r.sbd),r.made,g?g.t:'',g?g.s1:'',g?g.s2:'',g?g.s3:''])];
  await OUTF('Tổng hợp điểm - '+FN(e.name)+'.xlsx',xlsxScore(A,e,rows))}
 

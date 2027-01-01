@@ -101,7 +101,7 @@ html.uiwait body{visibility:hidden}
 #hadd.on{border:0;background:none;color:#fff;cursor:pointer;flex:none}
 #gsave,#grst,#glock{display:none!important}
 /* mục cài đặt đã cố định */
-#sti-cb,#sti-cbao,#sti-xl{display:none!important}
+#sti-cb,#sti-xl{display:none!important}
 html:not(.uipc) #sti-multi,html.uipc #sti-as,.mhide{display:none!important}
 html:not(.uipc) #sam,html.uipc:not(.multi) #sam,html.uipc.multi #sa{display:none!important}
 html.uipc .cols3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
